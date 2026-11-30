@@ -1,0 +1,34 @@
+# Allowlist build context: the image only needs the dependency definition.
+# Lab, data, config, src and doc directories are bind-mounted at runtime.
+*
+
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+
+# Defense in depth: never send these even if the allowlist is widened later.
+.git
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+**/.ipynb_checkpoints
+**/.pytest_cache
+.vscode
+.idea
+.env
+.env.*
+**/*.pem
+**/*.key
+data
+models
+checkpoints
+artifacts
+outputs
+runs
+**/*.pt
+**/*.pth
+**/*.ckpt
+**/*.tmp
+**/*.log

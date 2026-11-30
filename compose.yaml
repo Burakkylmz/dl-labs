@@ -1,0 +1,53 @@
+# dl-labs runtime environments.
+#
+# Two mutually exclusive profiles built from the same Dockerfile and uv.lock:
+#   docker compose --profile cpu  up --build -d    # CPU-only PyTorch
+#   docker compose --profile cuda up --build -d    # CUDA 12.6 PyTorch + NVIDIA GPU
+#
+# Both services publish JupyterLab on 127.0.0.1:8888. Compose profiles do not
+# exclude each other, so run only one profile at a time; stop the active one
+# before switching, otherwise the second service fails with a port conflict.
+
+x-lab-common: &lab-common
+  working_dir: /app
+  init: true
+  # PyTorch DataLoader workers exchange batches via /dev/shm; Docker's 64 MB
+  # default is too small. 1 GB is a moderate ceiling for a 16 GB host and is
+  # only consumed when actually used.
+  shm_size: "1gb"
+  ports:
+    - "127.0.0.1:8888:8888"
+  volumes:
+    - ./labs:/app/labs
+    - ./data:/app/data
+    - ./config:/app/config
+    - ./src:/app/src
+    - ./doc:/app/doc
+
+services:
+  dl-lab-cpu:
+    <<: *lab-common
+    profiles: ["cpu"]
+    container_name: dl-lab-cpu
+    image: dl-labs:cpu
+    build:
+      context: .
+      args:
+        ACCELERATOR: cpu
+
+  dl-lab-cuda:
+    <<: *lab-common
+    profiles: ["cuda"]
+    container_name: dl-lab-cuda
+    image: dl-labs:cuda
+    build:
+      context: .
+      args:
+        ACCELERATOR: cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
