@@ -6,9 +6,10 @@
 |---|---|
 | Environment, Docker CPU/CUDA runtimes, configuration, dataset loading and feature contract | **Implemented and validated** in earlier repository steps (see the [root README](../../README.md)) |
 | This document | Curriculum and implementation contract for LAB01 |
-| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Section 00 only |
+| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00 and 01 |
 | Section 00 — Environment & Dataset Readiness | **Implemented** (see its [validation scope](#section-00--environment--dataset-readiness)) |
-| Sections 01–08 | **Pending.** Not in the notebook yet |
+| Section 01 — Deep Learning Introduction & ML vs DL | **Implemented** as Markdown only, with V01 and V02 (see its [implementation status](#section-01--deep-learning-introduction--ml-vs-dl)) |
+| Sections 02–08 | **Pending.** Not in the notebook yet |
 | NumPy exercises, preprocessing, data split, baselines, PyTorch MLP, evaluation, plots | **Planned.** Not implemented, not executed |
 | Model results, training times, CPU/CUDA comparisons | **None exist.** This document reports no experimental results |
 
@@ -247,7 +248,7 @@ from the shape of the preprocessed training matrix.
 ## Notebook Section Architecture
 
 Notebook: [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb).
-It currently contains **Section 00 only**; the contracts for Sections 01–08 are plans.
+It currently contains **Sections 00 and 01**; the contracts for Sections 02–08 are plans.
 
 Each section contract below defines the same items. Formulas are numbered M1–M8 in
 [Mathematical Foundations](#mathematical-foundations). Visualizations are listed with their
@@ -325,6 +326,15 @@ priority in the [Visualization Plan](#visualization-plan).
 - **Planned implementation:** none; discussion.
 - **Planned visualizations:** V01 AI–ML–DL relationship; V02 conventional ML versus Deep
   Learning pipeline.
+- **Implementation status:** **Implemented** as Markdown cells (subsections 01.01–01.07), with
+  no code cells. V01 and V02 are text diagrams. The notebook expands the comparison table above
+  with additional dimensions.
+- **Objective coverage:** the content addresses LO-01, LO-02 and LO-03. The core checkpoint
+  directly exercises LO-03 and, through its justification, parts of LO-02; it does not directly
+  exercise LO-01. Covering an objective is not evidence that participants have achieved it, and
+  no learner evidence has been collected. LO-03 is revisited in Section 07 (pending).
+- **Delivery validation:** the 10-minute duration has not been timed, and the rendering has not
+  been visually checked in JupyterLab or on GitHub.
 - **Expected learning evidence:** a justified model-family choice for a given logistics case.
 - **Student checkpoint:** for a given logistics problem, explain whether a conventional ML or a
   Deep Learning model is a reasonable starting point.
@@ -859,7 +869,8 @@ training, the comparison is **not** independent evidence of production generaliz
 
 ## Visualization Plan
 
-All visualizations are **planned**; none exist yet. *Conceptual* figures are illustrations and
+**V01 and V02 are implemented** as text diagrams in the notebook; **V03–V17 are planned** and do
+not exist yet. *Conceptual* figures are illustrations and
 must be labeled as such. *Result* figures may be created only from real executed results.
 **Core** figures are shown during the session; **Supporting** figures may be shown briefly or
 left for independent study.
@@ -889,7 +900,8 @@ left for independent study.
 The **core checkpoints** are the one *Student checkpoint* in each section contract. They fit
 inside the section durations. The exercise bank below supports them: items marked **Core** are
 what the checkpoints draw on; **Practice** items are optional independent work outside the
-150 minutes. No solutions or student guide are included at this stage.
+150 minutes. No student guide is included at this stage. The only solution material is the
+expected reasoning that follows the Section 01 checkpoint in the notebook.
 
 | Category | Exercise | Section | Scope |
 |---|---|---|---|
@@ -952,10 +964,11 @@ Advanced experiments never use the test set.
 
 ## Running Instructions
 
-> The notebook currently contains **Section 00 only**. Complete
+> The notebook currently contains **Sections 00 and 01**. Complete
 > [dataset placement](../../README.md#manual-placement) first, open
 > `labs/lab01/lab01_deep_learning_fundamentals.ipynb` in JupyterLab and use
-> **Kernel → Restart Kernel and Run All Cells**. The final cell must report `READY`.
+> **Kernel → Restart Kernel and Run All Cells**. The readiness summary (subsection 00.11) must
+> report `READY`; Section 01 is Markdown only.
 
 ### Local Environment
 
@@ -1019,7 +1032,7 @@ No outcome depends on a model reaching a particular accuracy or ROC-AUC.
 ## Notebook Engineering Acceptance Criteria
 
 These are implementation gates for the **complete** notebook. None has received a final
-evaluation, because Sections 01–08 do not exist yet.
+evaluation, because Sections 02–08 do not exist yet.
 
 **Status of every criterion: PLANNED — Pending Notebook Implementation and Validation**
 
@@ -1103,17 +1116,17 @@ NB-08 requires execution on a CUDA-capable machine. NB-37 requires a timed rehea
 The notebook is developed **section by section**, never all at once. Each section has its own
 implementation and validation checkpoint before the next one starts.
 
-```text
-Section 00 — Environment & Dataset Readiness
-Section 01 — Deep Learning Introduction & ML vs DL
-Section 02 — Artificial Neurons & Perceptron
-Section 03 — Weights, Biases & Activation Functions
-Section 04 — Feedforward, MLP & Forward Propagation
-Section 05 — Loss, Gradient Descent & Backpropagation
-Section 06 — Building a Neural Network with PyTorch
-Section 07 — Model Evaluation & ML Baseline Comparison
-Section 08 — CNN, RNN, LSTM & Transformer Overview
-```
+| Section | Topic | Status |
+|---|---|---|
+| 00 | Environment & Dataset Readiness | Implemented |
+| 01 | Deep Learning Introduction & ML vs DL | Implemented |
+| 02 | Artificial Neurons & Perceptron | Planned |
+| 03 | Weights, Biases & Activation Functions | Planned |
+| 04 | Feedforward, MLP & Forward Propagation | Planned |
+| 05 | Loss, Gradient Descent & Backpropagation | Planned |
+| 06 | Building a Neural Network with PyTorch | Planned |
+| 07 | Model Evaluation & ML Baseline Comparison | Planned |
+| 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
 
 ### Open Decisions for Notebook Implementation
 
