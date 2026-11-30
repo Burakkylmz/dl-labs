@@ -6,12 +6,13 @@
 |---|---|
 | Environment, Docker CPU/CUDA runtimes, configuration, dataset loading and feature contract | **Implemented and validated** in earlier repository steps (see the [root README](../../README.md)) |
 | This document | Curriculum and implementation contract for LAB01 |
-| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–02 |
+| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–03 |
 | Section 00 — Environment & Dataset Readiness | **Implemented** (see its [validation scope](#section-00--environment--dataset-readiness)) |
 | Section 01 — Deep Learning Introduction & ML vs DL | **Implemented** as Markdown only, with V01 and V02 (see its [implementation status](#section-01--deep-learning-introduction--ml-vs-dl)) |
 | Section 02 — Artificial Neurons & Perceptron | **Implemented** with NumPy, Matplotlib and notebook assertions on synthetic data (see its [implementation status](#section-02--artificial-neurons--perceptron)) |
-| Sections 03–08 | **Pending.** Not in the notebook yet |
-| NumPy work after Section 02, preprocessing, data split, baselines, PyTorch MLP, evaluation, result plots | **Planned.** Not implemented, not executed |
+| Section 03 — Weights, Biases & Activation Functions | **Implemented** with NumPy, Matplotlib and notebook assertions on synthetic data (see its [implementation status](#section-03--weights-biases--activation-functions)) |
+| Sections 04–08 | **Pending.** Not in the notebook yet |
+| NumPy work after Section 03 (including forward propagation), preprocessing, data split, baselines, PyTorch MLP, evaluation, result plots | **Planned.** Not implemented, not executed |
 | Model results, training times, CPU/CUDA comparisons | **None exist.** This document reports no experimental results |
 
 Dataset facts in this document were observed during dataset qualification. Everything about
@@ -249,7 +250,7 @@ from the shape of the preprocessed training matrix.
 ## Notebook Section Architecture
 
 Notebook: [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb).
-It currently contains **Sections 00–02**; the contracts for Sections 03–08 are plans.
+It currently contains **Sections 00–03**; the contracts for Sections 04–08 are plans.
 
 Each section contract below defines the same items. Formulas are numbered M1–M8 in
 [Mathematical Foundations](#mathematical-foundations). Visualizations are listed with their
@@ -363,13 +364,13 @@ priority in the [Visualization Plan](#visualization-plan).
   diagrams; V04 is one Matplotlib figure with two panels (linearly separable data and XOR). A
   weighted sum text diagram and a step function plot are supporting illustrations.
 - **Mathematical implementation evidence:** M1 and, **from M2, the Step function only**
-  (`z = 0` gives `1`). Sigmoid, Tanh and ReLU are not implemented. Notebook assertions compare
-  results with hand-calculated expected values: weighted sum, element-wise and dot products,
-  scalar and vectorized step, perceptron cases including the boundary case, a six-point
-  synthetic linearly separable set, the XOR targets and the plotted boundary. The XOR
-  limitation is argued geometrically, with an algebraic proof as supporting material. All data
-  is synthetic; matching predictions are not evidence of model performance. No parameters are
-  learned.
+  (`z = 0` gives `1`). Sigmoid, Tanh and ReLU are not part of Section 02; they are implemented in
+  Section 03. Notebook assertions compare results with hand-calculated expected values: weighted
+  sum, element-wise and dot products, scalar and vectorized step, perceptron cases including the
+  boundary case, a six-point synthetic linearly separable set, the XOR targets and the plotted
+  boundary. The XOR limitation is argued geometrically, with an algebraic proof as supporting
+  material. All data is synthetic; matching predictions are not evidence of model performance.
+  No parameters are learned.
 - **Objective coverage:** the content addresses LO-04 (awareness), LO-05, LO-09 and LO-10.
   The checkpoint asks participants to calculate an output (LO-10), name the components (part of
   LO-09) and explain the XOR limitation (LO-05); it does not exercise LO-04. No learner
@@ -401,6 +402,33 @@ priority in the [Visualization Plan](#visualization-plan).
   ReLU outputs.
 - **Engineering considerations:** the ReLU derivative at zero is an implementation convention;
   state the one used (PyTorch uses 0). Initialization is explained at intuition level only.
+- **Implementation status:** **Implemented** (subsections 03.01–03.07). V05 and V06 are 2×2
+  Matplotlib figures (V06 with a shared y-axis); V07 is a two-panel supporting figure of
+  decision boundaries.
+- **M2 implementation status:** Step, Sigmoid (formulated to avoid positive-exponent
+  overflow), Tanh and ReLU are implemented in NumPy, with derivatives for Sigmoid, Tanh and
+  ReLU. The step derivative is explained and plotted (zero away from the jump, undefined at it)
+  but not implemented as a function. At `z = 0` the ReLU derivative code returns `0` as a
+  convention; the function is not differentiable there. No parameters are learned and no
+  initialization method is implemented.
+- **Numerical validation evidence:** notebook assertions cover controlled weight and bias
+  changes, affine and ReLU composition, special points, six-decimal reference values, extreme
+  inputs up to ±1000 under a local `np.errstate`, monotonicity and symmetry, derivative values,
+  central-difference agreement (`rtol=1e-6`, `atol=1e-8`; `z = 0` excluded for ReLU),
+  saturation values, an all-inactive ReLU example and the V07 boundary residuals. All inputs are
+  synthetic; nothing was measured from a trained network.
+- **Objective coverage:** the content addresses LO-06, LO-11 and LO-12. The core checkpoint
+  exercises part of LO-12 (computing and comparing outputs); the supporting follow-up question
+  supports LO-11, and LO-06 has only an optional oral question. No learner evidence has been
+  collected.
+- **Execution validation scope:** fresh-kernel execution of the whole notebook on local Windows
+  and in the existing Docker CPU image (headless), with Section 03 numerical results compared
+  between the two and no change to the configuration, data, device, random state or Section 02
+  objects. Section 03 reuses `step_activation()` and the Section 02 sample points, and reads
+  model defaults and the decision threshold from the configuration, so the notebook must run
+  from the top. Docker CUDA was not run for Section 03, which has no CUDA workload. The
+  20-minute duration has not been timed, and the rendering has not been visually checked in
+  JupyterLab or on GitHub.
 
 ### Section 04 — Feedforward, MLP & Forward Propagation
 
@@ -890,10 +918,10 @@ training, the comparison is **not** independent evidence of production generaliz
 
 ## Visualization Plan
 
-**V01–V04 are implemented** in the notebook (V01–V03 as text diagrams, V04 as a Matplotlib
-figure on synthetic data); **V05–V17 are planned** and do not exist yet. *Conceptual* figures
-are illustrations and must be labeled as such. *Result* figures may be created only from real
-executed results.
+**V01–V07 are implemented** in the notebook (V01–V03 as text diagrams, V04–V07 as Matplotlib
+figures of synthetic data or mathematical functions); **V08–V17 are planned** and do not exist
+yet. *Conceptual* figures are illustrations and must be labeled as such. *Result* figures may be
+created only from real executed results.
 **Core** figures are shown during the session; **Supporting** figures may be shown briefly or
 left for independent study.
 
@@ -923,7 +951,7 @@ The **core checkpoints** are the one *Student checkpoint* in each section contra
 inside the section durations. The exercise bank below supports them: items marked **Core** are
 what the checkpoints draw on; **Practice** items are optional independent work outside the
 150 minutes. No student guide is included at this stage. The only solution material is the
-expected reasoning that follows the Section 01 and Section 02 checkpoints in the notebook.
+expected reasoning that follows the Section 01, 02 and 03 checkpoints in the notebook.
 
 | Category | Exercise | Section | Scope |
 |---|---|---|---|
@@ -986,12 +1014,12 @@ Advanced experiments never use the test set.
 
 ## Running Instructions
 
-> The notebook currently contains **Sections 00–02**. Complete
+> The notebook currently contains **Sections 00–03**. Complete
 > [dataset placement](../../README.md#manual-placement) first, open
 > `labs/lab01/lab01_deep_learning_fundamentals.ipynb` in JupyterLab and use
 > **Kernel → Restart Kernel and Run All Cells**. The readiness summary (subsection 00.11) must
-> report `READY`. Section 01 is Markdown only; Section 02 runs NumPy and Matplotlib cells whose
-> assertions stop the notebook if a result differs from the expected value.
+> report `READY`. Section 01 is Markdown only; Sections 02 and 03 run NumPy and Matplotlib cells
+> whose assertions stop the notebook if a result differs from the expected value.
 
 ### Local Environment
 
@@ -1055,7 +1083,7 @@ No outcome depends on a model reaching a particular accuracy or ROC-AUC.
 ## Notebook Engineering Acceptance Criteria
 
 These are implementation gates for the **complete** notebook. None has received a final
-evaluation, because Sections 03–08 do not exist yet.
+evaluation, because Sections 04–08 do not exist yet.
 
 **Status of every criterion: PLANNED — Pending Notebook Implementation and Validation**
 
@@ -1072,7 +1100,10 @@ complete notebook):
 | NB-09 | Seed handling explained and demonstrated |
 
 Section 02 adds partial evidence for **NB-10** (artificial neuron calculations). Its step
-function does not satisfy NB-11, which covers the activation functions of Section 03.
+function alone does not satisfy NB-11.
+
+Section 03 adds partial evidence for **NB-11** (activation functions implemented and
+visualized). It is not a final evaluation; the complete notebook does not exist yet.
 
 | ID | Future Notebook Acceptance Criteria |
 |---|---|
@@ -1147,7 +1178,7 @@ implementation and validation checkpoint before the next one starts.
 | 00 | Environment & Dataset Readiness | Implemented |
 | 01 | Deep Learning Introduction & ML vs DL | Implemented |
 | 02 | Artificial Neurons & Perceptron | Implemented |
-| 03 | Weights, Biases & Activation Functions | Planned |
+| 03 | Weights, Biases & Activation Functions | Implemented |
 | 04 | Feedforward, MLP & Forward Propagation | Planned |
 | 05 | Loss, Gradient Descent & Backpropagation | Planned |
 | 06 | Building a Neural Network with PyTorch | Planned |
