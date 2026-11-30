@@ -1,0 +1,51 @@
+# --- Python bytecode & caches ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Testing & tooling caches ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# --- IDE & OS local files ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Environment files & secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Local datasets (keep directory placeholder only) ---
+data/*
+!data/.gitkeep
+
+# --- Generated model artifacts & PyTorch checkpoints ---
+# Scoped to dedicated output directories so notebooks, source code
+# and test fixtures elsewhere are never matched by accident.
+models/
+checkpoints/
+artifacts/
+outputs/
+runs/
+lightning_logs/
+*.pt
+*.pth
+*.ckpt
+!tests/fixtures/**

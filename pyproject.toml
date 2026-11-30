@@ -1,0 +1,68 @@
+[project]
+name = "dl-labs"
+version = "0.1.0"
+description = "Docker-based, reproducible Deep Learning training environment with PyTorch and CUDA support."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "seaborn>=0.13.2",
+    "jupyterlab>=4.2",
+    "ipywidgets>=8.1.5",
+    "pyyaml>=6.0.2",
+]
+
+# PyTorch accelerator profiles. Exactly one must be selected explicitly:
+#   uv sync --locked --extra cpu
+#   uv sync --locked --extra cuda
+# Plain `uv sync` installs no PyTorch build at all.
+# Upper bound keeps both profiles on the same release: 2.15.x is published only
+# for CUDA 13.2 (requires an R580+ driver), not for CUDA 12.6.
+[project.optional-dependencies]
+cpu = [
+    "torch>=2.14.1,<2.15",
+]
+cuda = [
+    "torch>=2.14.1,<2.15",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[tool.uv]
+package = false
+# Supported resolution targets: Windows x86-64 (local) and Linux x86-64 (Docker).
+environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+# The CPU and CUDA builds of PyTorch must never be installed together.
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cuda" },
+    ],
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+# Explicit indexes are used only for packages pinned to them in [tool.uv.sources];
+# every other dependency resolves from PyPI.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
