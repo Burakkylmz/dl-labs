@@ -60,8 +60,38 @@ data:
 
 lab01:
   # 1 = shipment did NOT reach on time (Late Delivery), the positive class.
+  # 0 = shipment reached on time. Despite the "_Y.N" name, 1 means LATE.
   target: Reached.on.Time_Y.N
   positive_class: 1
+
+  # Model inputs, selected by column name. Every non-target column of the dataset
+  # appears in exactly one list; the target is always kept out separately.
+  # The columns in each list are fixed by the approved LAB01 feature contract
+  # (LAB01_APPROVED_FEATURES in src/config_loader.py); only their order may be
+  # changed here.
+  # Feature order in X: categorical features, then numerical features.
+  features:
+    categorical:
+      - Warehouse_block
+      - Mode_of_Shipment
+      - Product_importance
+
+    numerical:
+      - Cost_of_the_Product
+      - Prior_purchases
+      - Discount_offered
+      - Weight_in_gms
+
+    # Excluded by design, not because they lack predictive value:
+    #   ID                  - identifier, not a meaningful model input
+    #   Customer_care_calls - availability before dispatch cannot be verified
+    #   Customer_rating     - may be recorded after delivery (leakage risk)
+    #   Gender              - no operational justification; fairness risk
+    excluded:
+      - ID
+      - Customer_care_calls
+      - Customer_rating
+      - Gender
 
   split:
     strategy: stratified

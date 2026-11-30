@@ -39,6 +39,47 @@ REQUIRED_DATASETS = ("ecommerce_shipping",)
 # Tolerance for "train + validation + test ratios sum to 1".
 SPLIT_RATIO_SUM_TOLERANCE = 1e-6
 
+# Dataset schema contract: the columns the E-Commerce Shipping file must contain
+# and the semantic type of each. This is a fact about the dataset, kept apart
+# from the configurable feature selection in settings.yaml. It is plain Python
+# so configuration validation can use it without importing pandas;
+# src/data_loading.py enforces it against the actual data.
+#   identifier    - unique integer record ID
+#   categorical   - non-empty string category
+#   integer       - whole number (no fractional values)
+#   numeric       - finite number
+#   binary_target - integer 0 or 1
+ECOMMERCE_SHIPPING_SCHEMA: dict[str, str] = {
+    "ID": "identifier",
+    "Warehouse_block": "categorical",
+    "Mode_of_Shipment": "categorical",
+    "Customer_care_calls": "integer",
+    "Customer_rating": "integer",
+    "Cost_of_the_Product": "numeric",
+    "Prior_purchases": "integer",
+    "Product_importance": "categorical",
+    "Gender": "categorical",
+    "Discount_offered": "numeric",
+    "Weight_in_gms": "numeric",
+    "Reached.on.Time_Y.N": "binary_target",
+}
+
+# Approved LAB01 feature contract: experiment policy, separate from the dataset
+# schema above. settings.yaml lists the features and defines their order; each
+# list must contain exactly these columns. Changing an approved set is a
+# deliberate contract change that requires editing this policy and its tests.
+LAB01_APPROVED_FEATURES: dict[str, frozenset[str]] = {
+    "categorical": frozenset({"Warehouse_block", "Mode_of_Shipment", "Product_importance"}),
+    "numerical": frozenset({"Cost_of_the_Product", "Prior_purchases", "Discount_offered", "Weight_in_gms"}),
+    "excluded": frozenset({"ID", "Customer_care_calls", "Customer_rating", "Gender"}),
+}
+
+# Schema semantic types allowed in each feature list.
+FEATURE_KINDS = {
+    "categorical": ("categorical",),
+    "numerical": ("integer", "numeric"),
+}
+
 
 class ConfigurationError(ValueError):
     """Raised when the configuration file or one of its values is invalid."""
@@ -291,11 +332,72 @@ def _validate_data(data: Any, dataset_dir: str) -> None:
             _fail(key_path, f"must be a file path under dataset_dir ({dataset_dir!r})")
 
 
+def _validate_features(features: Any, target: str, schema: dict[str, str], key_path: str) -> None:
+    """Check a feature selection against a dataset schema contract.
+
+    Selected features must exist in the schema with a matching semantic type,
+    and every non-target schema column must appear in exactly one of the
+    ``categorical``, ``numerical`` or ``excluded`` lists.
+    """
+    _section(features, key_path, ("categorical", "numerical", "excluded"))
+    seen: dict[str, str] = {}
+    for list_name in ("categorical", "numerical", "excluded"):
+        list_path = f"{key_path}.{list_name}"
+        names = features[list_name]
+        if not isinstance(names, list) or not all(isinstance(n, str) and n.strip() for n in names):
+            _fail(list_path, "must be a list of non-empty column names")
+        if list_name != "excluded" and not names:
+            _fail(list_path, "must not be empty")
+        for name in names:
+            if name in seen:
+                where = "twice" if seen[name] == list_name else f"in both {key_path}.{seen[name]} and {list_path}"
+                _fail(list_path, f"must not repeat {name!r} (listed {where})")
+            seen[name] = list_name
+            if name == target:
+                _fail(list_path, f"must not contain the target column {target!r}")
+            if name not in schema:
+                _fail(list_path, f"contains {name!r}, which is not a column of the dataset schema")
+            if list_name in FEATURE_KINDS and schema[name] not in FEATURE_KINDS[list_name]:
+                _fail(list_path, f"must not contain {name!r} (schema type: {schema[name]})")
+    unassigned = [column for column in schema if column != target and column not in seen]
+    if unassigned:
+        _fail(
+            key_path,
+            "must assign every non-target column to categorical, numerical or excluded; "
+            "unassigned: " + ", ".join(unassigned),
+        )
+
+
+def _validate_lab01_feature_policy(features: dict[str, list[str]]) -> None:
+    """Require each LAB01 feature list to hold exactly the approved columns, in any order."""
+    for list_name, approved in LAB01_APPROVED_FEATURES.items():
+        selected = set(features[list_name])
+        problems = []
+        if selected - approved:
+            problems.append("not allowed here: " + ", ".join(sorted(selected - approved)))
+        if approved - selected:
+            problems.append("missing: " + ", ".join(sorted(approved - selected)))
+        if problems:
+            _fail(
+                f"lab01.features.{list_name}",
+                "violates the approved LAB01 feature contract (" + "; ".join(problems) + ")",
+            )
+
+
 def _validate_lab01(lab: Any) -> None:
-    _section(lab, "lab01", ("target", "positive_class", "split", "model", "training", "evaluation"))
+    _section(
+        lab,
+        "lab01",
+        ("target", "positive_class", "features", "split", "model", "training", "evaluation"),
+    )
     _check_non_empty_str(lab["target"], "lab01.target")
+    schema = ECOMMERCE_SHIPPING_SCHEMA
+    if schema.get(lab["target"]) != "binary_target":
+        _fail("lab01.target", "must be the binary target column of the dataset schema (Reached.on.Time_Y.N)")
     if not _is_int(lab["positive_class"]) or lab["positive_class"] != 1:
         _fail("lab01.positive_class", "must be 1 (Late Delivery) for the current target contract")
+    _validate_features(lab["features"], lab["target"], schema, "lab01.features")
+    _validate_lab01_feature_policy(lab["features"])
 
     split = lab["split"]
     ratio_keys = ("train_ratio", "validation_ratio", "test_ratio")

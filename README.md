@@ -283,7 +283,7 @@ datasets or create files.
 `resolve_project_path()` turns a project-relative path into an absolute one, for example
 `<project-root>/data/ecommerce_shipping/Train.csv` locally and
 `/app/data/ecommerce_shipping/Train.csv` in Docker. A resolved path does **not** mean the file
-exists; dataset integration and validation are handled in a later step.
+exists; dataset loading and validation are described in [Dataset Setup & Validation](#dataset-setup--validation).
 
 ### Project Root and Notebook Imports
 
@@ -370,3 +370,205 @@ $repoRoot = (Get-Location).Path
 docker compose --profile cpu run --rm --no-deps -v "${repoRoot}/tests:/app/tests:ro" `
   dl-lab-cpu python -m pytest -p no:cacheprovider /app/tests/test_config.py -v
 ```
+
+## Dataset Setup & Validation
+
+### Dataset
+
+| Property | Value |
+|---|---|
+| Name | E-Commerce Shipping Data |
+| Business problem | Shipment Delay Classification: will a shipment reach the customer on time? |
+| Source | Kaggle, [`prachi13/customer-analytics`](https://www.kaggle.com/datasets/prachi13/customer-analytics) (version 1, 2021-02-23) |
+| File | `Train.csv`, 440,462 bytes, 10,999 records, 12 columns |
+| SHA-256 | `dcdc3fd8f0507ec400174ef70d88d634321cc2ce8f4ea11bf4e8c847fdd325b3` |
+| Encoding | UTF-8 with byte order mark, CRLF line endings |
+
+**License:** Kaggle lists the license as "Other (specified in description)", but the
+description contains no explicit license or redistribution terms. The license is therefore
+**not verified**: the dataset is not committed to this repository and is not redistributed.
+Each user downloads it from Kaggle under Kaggle's terms.
+
+The dataset is an educational Kaggle dataset. It is not verified production data from a real
+logistics company, and results obtained on it are not production performance claims.
+
+### Manual Placement
+
+The dataset is never downloaded automatically (Kaggle requires a signed-in account).
+
+1. Open the Kaggle page above and download the dataset archive.
+2. Extract `Train.csv` without opening and re-saving it (editors may change the encoding or
+   line endings, which changes the fingerprint).
+3. Place it at:
+
+```text
+data/
+└── ecommerce_shipping/
+    └── Train.csv
+```
+
+`data/*` is ignored by Git (only `data/.gitkeep` is tracked) and excluded from the Docker build
+context. Containers read the file at runtime through the `./data:/app/data` bind mount.
+
+Verify the file:
+
+```powershell
+Get-FileHash data/ecommerce_shipping/Train.csv -Algorithm SHA256
+```
+
+The hash must match the SHA-256 above. A matching hash shows the bytes are identical to the
+validated file; it does not prove the labels are correct.
+
+### Schema and Target
+
+| Column | Type | Role |
+|---|---|---|
+| `ID` | Integer identifier (unique) | Excluded |
+| `Warehouse_block` | Categorical | Feature |
+| `Mode_of_Shipment` | Categorical | Feature |
+| `Customer_care_calls` | Integer | Excluded |
+| `Customer_rating` | Integer | Excluded |
+| `Cost_of_the_Product` | Numeric | Feature |
+| `Prior_purchases` | Integer | Feature |
+| `Product_importance` | Categorical | Feature |
+| `Gender` | Categorical | Excluded |
+| `Discount_offered` | Numeric | Feature |
+| `Weight_in_gms` | Numeric | Feature |
+| `Reached.on.Time_Y.N` | Binary integer | Target |
+
+**Target semantics** (from the dataset description). The column name is misleading:
+
+| Value | Meaning | Role |
+|---|---|---|
+| `1` | The shipment did **NOT** reach on time (Late Delivery) | Positive class |
+| `0` | The shipment reached on time (On Time) | Negative class |
+
+### Feature Selection
+
+`lab01.features` in `config/settings.yaml` lists the model inputs and defines their order.
+Two separate checks in `src/config_loader.py` constrain it.
+
+**Dataset schema** (`ECOMMERCE_SHIPPING_SCHEMA`, what the file must contain):
+
+- every non-target column appears in exactly one of `categorical`, `numerical` or `excluded`;
+- feature types match the schema;
+- the target appears in none of the lists.
+
+**LAB01 feature policy** (`LAB01_APPROVED_FEATURES`, what the experiment allows):
+
+| List | Required columns (any order) |
+|---|---|
+| `categorical` | `Warehouse_block`, `Mode_of_Shipment`, `Product_importance` |
+| `numerical` | `Cost_of_the_Product`, `Prior_purchases`, `Discount_offered`, `Weight_in_gms` |
+| `excluded` | `ID`, `Customer_care_calls`, `Customer_rating`, `Gender` |
+
+Reordering columns within a list is a YAML-only change. Adding, removing or moving a column is
+rejected until the policy and its tests are deliberately changed in code.
+`select_lab01_features()` validates the configuration again, so editing the dictionary after
+loading does not bypass the policy.
+
+| Excluded column | Rationale |
+|---|---|
+| `ID` | Identifier; not a meaningful model input |
+| `Customer_care_calls` | Availability before dispatch cannot be verified |
+| `Customer_rating` | May be recorded after delivery; potential leakage |
+| `Gender` | No documented operational justification; fairness risk |
+
+These columns are excluded as a precaution, not because they lack predictive value; leakage
+is not proven, only not ruled out.
+
+**Prediction-time assumption:** the model is assumed to predict before shipment dispatch. The
+dataset alone does not prove that every selected feature is available at that moment; this is
+an explicit, documented assumption.
+
+`X` contains 7 raw columns: the categorical features, then the numerical features, in YAML
+order. One-hot encoding in LAB01 changes the input size, so the network input layer must be
+derived from the preprocessed data and never hard-coded as 7.
+
+### Usage
+
+```python
+from src.config_loader import load_config
+from src.data_loading import (
+    audit_ecommerce_shipping,
+    load_ecommerce_shipping,
+    select_lab01_features,
+)
+
+config = load_config()
+
+dataframe = load_ecommerce_shipping(config)
+
+audit = audit_ecommerce_shipping(dataframe, config)
+
+X, y = select_lab01_features(dataframe, config)
+
+print(dataframe.shape)  # (10999, 12)
+print(X.shape)  # (10999, 7)
+print(y.shape)  # (10999,)
+```
+
+In Docker, run the same code inside a container (for example from JupyterLab). The module
+reads `/app/data/ecommerce_shipping/Train.csv` through the bind mount and uses the CPU only.
+
+### Validation and Audit
+
+`load_ecommerce_shipping()` reads the original file and fails with a clear error instead of
+repairing anything. It never fills missing values, drops rows, renames columns or coerces
+invalid values. It checks:
+
+- **File:** the file must exist, stay inside the dataset directory (symlinks included), and
+  have no blank lines.
+- **CSV structure:** UTF-8 text, a unique header, and the same field count in every row.
+- **Columns:** all schema columns are present and no unexpected ones; column order does not
+  matter.
+- **Types:**
+  - numbers must be finite, in any valid notation (`12`, `12.5`, `1.2e3`);
+  - integer columns hold whole numbers;
+  - categories are non-empty strings.
+- **Values:** no missing values, unique `ID`s, no exact duplicate rows.
+- **Target:** only `0` and `1`, with both classes present.
+
+`audit_ecommerce_shipping()` returns a JSON-serializable report:
+
+- structure, dtypes and missing values;
+- duplicate findings, including distinct shipments that share identical selected features
+  (kept, not removed);
+- numerical summaries and category frequencies;
+- the target distribution.
+
+The audit qualifies the dataset. It must not be used to choose features, thresholds or models,
+which would leak information from the future test split.
+
+| Audit result for the validated file | Value |
+|---|---|
+| Records / columns | 10,999 / 12 |
+| Missing values | 0 |
+| Duplicate IDs / exact duplicate rows | 0 / 0 |
+| Late Delivery (`1`) | 6,563 (59.67%) |
+| On Time (`0`) | 4,436 (40.33%) |
+
+### Tests
+
+Unit tests use small synthetic data only and need neither the real dataset nor a GPU:
+
+```powershell
+uv run --no-sync python -m pytest tests/ -v
+
+$repoRoot = (Get-Location).Path
+docker compose --profile cpu run --rm --no-deps -v "${repoRoot}/tests:/app/tests:ro" `
+  dl-lab-cpu python -m pytest -p no:cacheprovider /app/tests -v
+```
+
+Passing unit tests do not prove the real dataset is present or valid; run the usage example
+above against the real file for that.
+
+### Limitations
+
+- The license and redistribution terms are not verified (see above).
+- The same dataset was used in the earlier `ml-labs` Machine Learning training, and its
+  test-split results have already been seen. LAB01 model comparisons are therefore
+  educational benchmarks, not independent evidence of production generalization.
+- The prediction-time availability of the selected features is an assumption.
+- Observed category values and numeric ranges describe this file only; they are not
+  business constraints.

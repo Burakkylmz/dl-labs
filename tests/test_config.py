@@ -268,7 +268,17 @@ def test_non_mapping_root_is_rejected(tmp_path, text):
 
 @pytest.mark.parametrize(
     "key",
-    ["project_name", "runtime", "data", "lab01", "runtime.device", "lab01.split.test_ratio", "lab01.training.epochs"],
+    [
+        "project_name",
+        "runtime",
+        "data",
+        "lab01",
+        "runtime.device",
+        "lab01.features",
+        "lab01.features.excluded",
+        "lab01.split.test_ratio",
+        "lab01.training.epochs",
+    ],
 )
 def test_missing_required_key_is_reported_with_full_path(valid_config, key):
     delete_key(valid_config, key)
@@ -401,6 +411,112 @@ def test_split_ratio_sum_uses_a_tolerance(valid_config):
     split["train_ratio"], split["validation_ratio"], split["test_ratio"] = 0.7, 0.2, 0.1
     assert 0.7 + 0.2 + 0.1 != 1.0  # floating-point sum is not exactly 1
     validate_config(valid_config)
+
+
+# ---------------------------------------------------------------------------
+# LAB01 feature contract
+# ---------------------------------------------------------------------------
+
+
+def test_default_feature_selection_matches_the_approved_contract(valid_config):
+    features = valid_config["lab01"]["features"]
+    assert features["categorical"] == ["Warehouse_block", "Mode_of_Shipment", "Product_importance"]
+    assert features["numerical"] == ["Cost_of_the_Product", "Prior_purchases", "Discount_offered", "Weight_in_gms"]
+    assert features["excluded"] == ["ID", "Customer_care_calls", "Customer_rating", "Gender"]
+    assert valid_config["lab01"]["target"] not in features["excluded"]
+
+
+def test_yaml_controls_feature_order(valid_config):
+    for names in valid_config["lab01"]["features"].values():
+        names.reverse()
+    validate_config(valid_config)  # order is free; membership is fixed
+
+
+def _move(features: dict, name: str, source: str, destination: str) -> None:
+    features[source].remove(name)
+    features[destination].append(name)
+
+
+@pytest.mark.parametrize(
+    ("mutate", "message"),
+    [
+        (lambda f: f.update(categorical=[]), "lab01.features.categorical must not be empty"),
+        (lambda f: f.update(numerical=[]), "lab01.features.numerical must not be empty"),
+        (lambda f: f.update(excluded="ID"), "lab01.features.excluded must be a list"),
+        (lambda f: f["categorical"].append(""), "lab01.features.categorical must be a list of non-empty"),
+        (lambda f: f["numerical"].append(7), "lab01.features.numerical must be a list of non-empty"),
+        (lambda f: f["categorical"].append("Warehouse_block"), "repeat 'Warehouse_block' \\(listed twice\\)"),
+        (lambda f: f["numerical"].append("Warehouse_block"), "in both lab01.features.categorical and"),
+        (lambda f: f["excluded"].append("Discount_offered"), "in both lab01.features.numerical and"),
+        (lambda f: f["numerical"].append("Reached.on.Time_Y.N"), "must not contain the target column"),
+        (lambda f: f["excluded"].append("Reached.on.Time_Y.N"), "must not contain the target column"),
+        (lambda f: f["categorical"].append("Carrier"), "'Carrier', which is not a column"),
+        (lambda f: f["categorical"].append("warehouse_block"), "'warehouse_block', which is not a column"),
+        (lambda f: _move(f, "ID", "excluded", "numerical"), "must not contain 'ID' \\(schema type: identifier\\)"),
+        (lambda f: _move(f, "Gender", "excluded", "numerical"), "must not contain 'Gender' \\(schema type"),
+        (lambda f: _move(f, "Weight_in_gms", "numerical", "categorical"), "must not contain 'Weight_in_gms'"),
+        (lambda f: f["excluded"].remove("Gender"), "unassigned: Gender"),
+        (lambda f: f.update(extra=["ID"]), "unknown key\\(s\\): lab01.features.extra"),
+    ],
+)
+def test_invalid_feature_selection_is_rejected(valid_config, mutate, message):
+    mutate(valid_config["lab01"]["features"])
+    with pytest.raises(ConfigurationError, match=message):
+        validate_config(valid_config)
+
+
+@pytest.mark.parametrize(
+    ("column", "destination"),
+    [("Gender", "categorical"), ("Customer_rating", "numerical"), ("Customer_care_calls", "numerical")],
+)
+def test_excluded_column_cannot_be_moved_into_selected_features(valid_config, column, destination):
+    # Schema-compatible moves, so only the LAB01 policy can reject them.
+    _move(valid_config["lab01"]["features"], column, "excluded", destination)
+    expected = (
+        f"lab01.features.{destination} violates the approved LAB01 feature contract "
+        f"(not allowed here: {column})"
+    )
+    with pytest.raises(ConfigurationError, match=re.escape(expected)):
+        validate_config(valid_config)
+
+
+@pytest.mark.parametrize("destination", ["categorical", "numerical"])
+def test_identifier_cannot_be_moved_into_selected_features(valid_config, destination):
+    _move(valid_config["lab01"]["features"], "ID", "excluded", destination)
+    with pytest.raises(ConfigurationError, match="must not contain 'ID'"):
+        validate_config(valid_config)
+
+
+@pytest.mark.parametrize("list_name", ["categorical", "numerical", "excluded"])
+def test_target_cannot_appear_in_any_feature_list(valid_config, list_name):
+    valid_config["lab01"]["features"][list_name].append("Reached.on.Time_Y.N")
+    with pytest.raises(ConfigurationError, match=f"lab01.features.{list_name} must not contain the target"):
+        validate_config(valid_config)
+
+
+@pytest.mark.parametrize(
+    ("column", "source"),
+    [("Product_importance", "categorical"), ("Weight_in_gms", "numerical")],
+)
+def test_approved_feature_cannot_be_dropped_through_yaml(valid_config, column, source):
+    _move(valid_config["lab01"]["features"], column, source, "excluded")
+    with pytest.raises(ConfigurationError, match=f"lab01.features.{source} violates .*missing: {column}"):
+        validate_config(valid_config)
+
+
+def test_contract_violation_in_a_yaml_file_is_rejected_on_load(tmp_path):
+    config = yaml.safe_load(SETTINGS_PATH.read_text(encoding="utf-8"))
+    _move(config["lab01"]["features"], "Gender", "excluded", "categorical")
+    path = tmp_path / "settings.yaml"
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    with pytest.raises(ConfigurationError, match="approved LAB01 feature contract"):
+        load_config(path)
+
+
+def test_target_must_be_the_schema_target_column(valid_config):
+    valid_config["lab01"]["target"] = "Customer_rating"
+    with pytest.raises(ConfigurationError, match="lab01.target must be the binary target column"):
+        validate_config(valid_config)
 
 
 # ---------------------------------------------------------------------------
