@@ -6,7 +6,9 @@
 |---|---|
 | Environment, Docker CPU/CUDA runtimes, configuration, dataset loading and feature contract | **Implemented and validated** in earlier repository steps (see the [root README](../../README.md)) |
 | This document | Curriculum and implementation contract for LAB01 |
-| Notebook `labs/lab01/lab01_deep_learning_fundamentals.ipynb` | **Planned.** It does not exist yet |
+| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Section 00 only |
+| Section 00 — Environment & Dataset Readiness | **Implemented** (see its [validation scope](#section-00--environment--dataset-readiness)) |
+| Sections 01–08 | **Pending.** Not in the notebook yet |
 | NumPy exercises, preprocessing, data split, baselines, PyTorch MLP, evaluation, plots | **Planned.** Not implemented, not executed |
 | Model results, training times, CPU/CUDA comparisons | **None exist.** This document reports no experimental results |
 
@@ -144,8 +146,13 @@ SHA-256 of the validated local file:
 dcdc3fd8f0507ec400174ef70d88d634321cc2ce8f4ea11bf4e8c847fdd325b3
 ```
 
+The expected value is stored in [`config/settings.yaml`](../../config/settings.yaml) under
+`dataset_integrity`, and Section 00 verifies the file against it before loading. Never update
+it to make a different file pass.
+
 A matching fingerprint shows that the file bytes are identical to the validated file. It does
-not prove that the data or labels are correct.
+not prove that the data or labels are correct, verify the license or guarantee that results
+generalize.
 
 The file is not in this repository and is not downloaded automatically. Follow
 [Manual Placement](../../README.md#manual-placement) in the root README.
@@ -239,7 +246,8 @@ from the shape of the preprocessed training matrix.
 
 ## Notebook Section Architecture
 
-Planned notebook: `labs/lab01/lab01_deep_learning_fundamentals.ipynb` (**not yet created**).
+Notebook: [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb).
+It currently contains **Section 00 only**; the contracts for Sections 01–08 are plans.
 
 Each section contract below defines the same items. Formulas are numbered M1–M8 in
 [Mathematical Foundations](#mathematical-foundations). Visualizations are listed with their
@@ -253,14 +261,18 @@ priority in the [Visualization Plan](#visualization-plan).
   Installed accelerator build, CUDA availability and the selected device are three different
   facts.
 - **Mathematical scope:** none.
-- **Planned implementation:**
-  - Environment: Python version, PyTorch version, installed accelerator build, CUDA
-    availability, device selection policy with CPU fallback.
-  - Dataset: configuration loading, dataset loading, fingerprint verification with
-    `compute_dataset_fingerprint()`, feature contract verification.
+- **Planned implementation** (now implemented, subsections 00.01–00.11):
+  - Environment: project root discovery, configuration loading, Python and library versions
+    compared with `uv.lock`, installed accelerator build, CUDA availability, device selection
+    policy with CPU fallback, runtime configuration, a reproducibility demonstration and a
+    small tensor computation on the selected device.
+  - Dataset: path resolution, SHA-256 verification against `dataset_integrity` **before**
+    loading, schema validation, feature and target contract checks, index alignment.
+  - A readiness table built from the checks that actually passed.
 
   ```python
   config = load_config()
+  device = configure_runtime(config)  # src/runtime.py
   dataframe = load_ecommerce_shipping(config)
   X, y = select_lab01_features(dataframe, config)
   ```
@@ -271,6 +283,24 @@ priority in the [Visualization Plan](#visualization-plan).
 - **Student checkpoint:** state which PyTorch build is installed, which device is active and why.
 - **Engineering considerations:** `torch.cuda.is_available() == True` says CUDA can be used; it
   guarantees nothing about training performance. A CPU fallback is valid for `auto` only.
+- **Notebook state for later sections:** `PROJECT_ROOT`, `config`, `device`, `dataframe`, `X`
+  and `y` (plus `dataset_path`, `dataset_fingerprint`, `runtime_summary`, `readiness_summary`).
+  No splits, preprocessed features or models exist after Section 00.
+- **Stale-state protection:** each check first discards its own and all later results, and
+  requires every earlier check to have passed. After a failure, the summary cannot report
+  `READY` from variables left over from an earlier run.
+- **Random state isolation:** later synthetic examples advance the global random state, and so
+  does re-running cells. Section 06 must call `set_random_seed(config["random_seed"])`
+  immediately before creating the MLP, and must shuffle its `DataLoader` with an explicitly
+  seeded `torch.Generator`.
+- **Execution validation scope:** fresh-kernel execution on local Windows (`auto` with CUDA,
+  from the repository root, `labs/` and `labs/lab01/`), Docker CPU and Docker CUDA (Docker
+  Desktop with WSL2). Explicit `cpu` (local and Docker) and explicit `cuda` (local and Docker
+  CUDA) ran on temporary copies. Simulated GPU query failures must not block a CPU run or hide
+  a CUDA computation failure. Negative scenarios (missing dataset, fingerprint mismatch,
+  invalid device policy, unavailable CUDA, invalid seed, invalid integrity metadata, start
+  outside the repository) must never report `READY`. Native Linux hosts and other GPUs were
+  not tested. The committed notebook has cleared outputs.
 
 ### Section 01 — Deep Learning Introduction & ML vs DL
 
@@ -454,7 +484,9 @@ priority in the [Visualization Plan](#visualization-plan).
   effect first, then compare. The change is made in memory for the exercise; `settings.yaml`
   stays unchanged. Comparisons use validation data only.
 - **Engineering considerations:** no hyperparameter search or experiment grid in the core
-  session. Losses and gradients are checked to be finite.
+  session. Losses and gradients are checked to be finite. Before creating the MLP, re-apply the
+  seed with `set_random_seed(config["random_seed"])`, so that model initialization does not
+  depend on how often earlier cells ran; shuffle with an explicitly seeded `torch.Generator`.
 
 ### Section 07 — Model Evaluation & ML Baseline Comparison
 
@@ -664,6 +696,10 @@ sample IDs (or split fingerprints). Without this verification, results are descr
 
 **Seed handling:** loading the configuration applies no seed. The notebook must seed
 explicitly (split, Python, NumPy, PyTorch, `DataLoader` shuffling) and document it.
+`configure_runtime()` and `set_random_seed()` in
+[`src/runtime.py`](../../src/runtime.py) cover the global Python, NumPy and PyTorch
+generators; independent generators (`np.random.default_rng()`, `torch.Generator()`) and the
+split need their own explicit seed.
 `deterministic: false` means deterministic algorithms are not enforced; a seed does not make
 CPU and CUDA results bitwise identical.
 
@@ -739,9 +775,18 @@ The notebook reads these keys instead of repeating the values.
 | `cpu` | Force CPU execution |
 | `cuda` | Require CUDA; fail with a clear error if unavailable (no silent fallback) |
 
-The configuration loader validates the value; resolving it to a `torch.device` is **planned**
-notebook work. `DL_LABS_ACCELERATOR` in Docker describes the installed PyTorch build and is not
-the device policy.
+The configuration loader validates the value; `resolve_device()` in
+[`src/runtime.py`](../../src/runtime.py) turns it into a `torch.device`, and
+`configure_runtime()` also applies the thread count, the deterministic policy and the seed.
+`DL_LABS_ACCELERATOR` in Docker describes the installed PyTorch build and is not the device
+policy. With `deterministic: true` on CUDA, `CUBLAS_WORKSPACE_CONFIG` (`:4096:8` or `:16:8`)
+should be set before Python or JupyterLab starts; the module warns if it is not, and never
+sets it.
+
+GPU details shown in Section 00 come from `query_gpu_diagnostics()` and are optional. With a
+CPU selection no per-GPU query is made, so a CPU run does not depend on the GPU or initialize
+CUDA. With a CUDA selection, a failed query only hides that information; a failed computation
+stops the notebook, with no switch to CPU.
 
 - The notebook **must run in a CPU-only environment**. CUDA is supported but never required.
 - The reference machine used for resource planning has an AMD Ryzen 7 7445HS, 16 GB RAM and an
@@ -907,8 +952,10 @@ Advanced experiments never use the test set.
 
 ## Running Instructions
 
-> The notebook is **not yet created**. These commands start the environment in which it is
-> planned to run. Complete [dataset placement](../../README.md#manual-placement) first.
+> The notebook currently contains **Section 00 only**. Complete
+> [dataset placement](../../README.md#manual-placement) first, open
+> `labs/lab01/lab01_deep_learning_fundamentals.ipynb` in JupyterLab and use
+> **Kernel → Restart Kernel and Run All Cells**. The final cell must report `READY`.
 
 ### Local Environment
 
@@ -971,9 +1018,22 @@ No outcome depends on a model reaching a particular accuracy or ROC-AUC.
 
 ## Notebook Engineering Acceptance Criteria
 
-These are implementation gates for the **future** notebook. None has been evaluated.
+These are implementation gates for the **complete** notebook. None has received a final
+evaluation, because Sections 01–08 do not exist yet.
 
 **Status of every criterion: PLANNED — Pending Notebook Implementation and Validation**
+
+**Partial evidence from Section 00** (not a pass; each criterion must be re-evaluated on the
+complete notebook):
+
+| ID | Verified for Section 00 only |
+|---|---|
+| NB-01 | Fresh-kernel execution of Section 00 |
+| NB-02, NB-03, NB-04 | Section 00 reuses the configuration loader, the data loading module and the feature extraction interface |
+| NB-05 | Fingerprint verified before loading |
+| NB-06 | `auto`, `cpu` and unavailable-`cuda` behavior |
+| NB-07, NB-08 | Section 00 on CPU and on CUDA |
+| NB-09 | Seed handling explained and demonstrated |
 
 | ID | Future Notebook Acceptance Criteria |
 |---|---|
@@ -1061,10 +1121,17 @@ These need an explicit decision before the section that depends on them. Several
 configuration changes; the configuration validator rejects unknown keys, so adding a key to
 `settings.yaml` also requires updating `src/config_loader.py` and its tests.
 
+**Decided for Section 00:**
+
+| Topic | Decision |
+|---|---|
+| Expected dataset fingerprint | `config/settings.yaml`, section `dataset_integrity` (validated by the configuration loader) |
+| Device resolution and seeding | Reusable module [`src/runtime.py`](../../src/runtime.py), tested by `tests/test_runtime.py` |
+
+**Still open:**
+
 | Topic | Decision needed | Needed by |
 |---|---|---|
-| Expected dataset fingerprint | Where the expected SHA-256 is stored (configuration or notebook constant) | Section 00 |
-| Device resolution and seeding | Notebook cells or a small reusable module, with tests | Section 00 |
 | Split procedure | Exact splitting calls derived from the configured ratios; whether identity with the earlier labs will be verified or not claimed | Section 06 |
 | MLP state to keep | Final epoch, or best validation epoch with a stated criterion | Section 06 |
 | Training loss reporting | Running loss during the epoch or recomputed after it | Section 06 |

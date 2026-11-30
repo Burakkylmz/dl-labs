@@ -18,6 +18,7 @@ Typical use from a notebook or module::
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Callable
 
@@ -34,7 +35,11 @@ SUPPORTED_DTYPES = ("float32",)
 SUPPORTED_METRICS = ("accuracy", "precision", "recall", "f1", "roc_auc", "average_precision")
 
 # Datasets that must be registered under the top-level ``data`` section.
+# Each of them also needs a ``dataset_integrity`` entry.
 REQUIRED_DATASETS = ("ecommerce_shipping",)
+
+SUPPORTED_HASH_ALGORITHMS = ("sha256",)
+SHA256_HEX_PATTERN = re.compile(r"[0-9a-f]{64}")
 
 # Tolerance for "train + validation + test ratios sum to 1".
 SPLIT_RATIO_SUM_TOLERANCE = 1e-6
@@ -332,6 +337,33 @@ def _validate_data(data: Any, dataset_dir: str) -> None:
             _fail(key_path, f"must be a file path under dataset_dir ({dataset_dir!r})")
 
 
+def _validate_dataset_integrity(integrity: Any, datasets: dict[str, Any]) -> None:
+    """Check integrity metadata only; dataset files are never read or hashed here."""
+    if not isinstance(integrity, dict) or not integrity:
+        _fail("dataset_integrity", "must be a non-empty mapping of dataset names to integrity settings")
+    missing = [name for name in REQUIRED_DATASETS if name not in integrity]
+    if missing:
+        raise ConfigurationError(
+            "Invalid configuration: missing required key(s): "
+            + ", ".join(f"dataset_integrity.{name}" for name in missing)
+            + "."
+        )
+    unknown = [str(name) for name in integrity if name not in datasets]
+    if unknown:
+        raise ConfigurationError(
+            "Invalid configuration: unknown key(s): "
+            + ", ".join(f"dataset_integrity.{name}" for name in unknown)
+            + " (no such dataset is registered under data)."
+        )
+    for name, entry in integrity.items():
+        key_path = f"dataset_integrity.{name}"
+        _section(entry, key_path, ("algorithm", "expected_hash"))
+        _check_choice(entry["algorithm"], f"{key_path}.algorithm", SUPPORTED_HASH_ALGORITHMS)
+        expected = entry["expected_hash"]
+        if not isinstance(expected, str) or not SHA256_HEX_PATTERN.fullmatch(expected):
+            _fail(f"{key_path}.expected_hash", "must be a string of exactly 64 lowercase hexadecimal characters")
+
+
 def _validate_features(features: Any, target: str, schema: dict[str, str], key_path: str) -> None:
     """Check a feature selection against a dataset schema contract.
 
@@ -456,7 +488,16 @@ LAB_VALIDATORS: dict[str, Callable[[Any], None]] = {
     "lab01": _validate_lab01,
 }
 
-GLOBAL_KEYS = ("project_name", "random_seed", "dataset_dir", "lab_dir", "log_level", "runtime", "data")
+GLOBAL_KEYS = (
+    "project_name",
+    "random_seed",
+    "dataset_dir",
+    "lab_dir",
+    "log_level",
+    "runtime",
+    "data",
+    "dataset_integrity",
+)
 
 
 def validate_config(config: dict[str, Any]) -> None:
@@ -472,5 +513,6 @@ def validate_config(config: dict[str, Any]) -> None:
     _validate_global(config)
     _validate_runtime(config["runtime"])
     _validate_data(config["data"], config["dataset_dir"])
+    _validate_dataset_integrity(config["dataset_integrity"], config["data"])
     for lab_name, validate_lab in LAB_VALIDATORS.items():
         validate_lab(config[lab_name])

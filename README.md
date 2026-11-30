@@ -100,6 +100,9 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 With the `cpu` profile, or with the `cuda` profile on a machine without a usable
 NVIDIA GPU/driver, `torch.cuda.is_available()` returns `False` and computation runs on CPU.
 
+LAB code does not repeat this expression: it applies the configured device policy through
+`configure_runtime(config)` in `src/runtime.py` (see [Runtime Initialization](#runtime-initialization)).
+
 ### Known Limitations
 
 - The `nvidia-smi` "CUDA Version" is the maximum runtime the driver supports, not the
@@ -260,6 +263,7 @@ It must never contain passwords, API keys or tokens.
 | `project_name`, `random_seed`, `dataset_dir`, `lab_dir`, `log_level` | Global |
 | `runtime` | Device policy, determinism, dtype, CPU threads, DataLoader workers |
 | `data` | Dataset registry: logical name → project-relative file path |
+| `dataset_integrity` | Expected SHA-256 of registered dataset files |
 | `lab01` | LAB-specific target, split, model, training and evaluation settings |
 
 ### Usage
@@ -328,6 +332,11 @@ from src.config_loader import load_config, resolve_project_path
   across hardware and library versions.
 - **`runtime.num_workers: 0`** loads data in the main process, the most compatible setting for
   Windows and JupyterLab.
+- **`dataset_integrity.<name>`** holds `algorithm` (only `sha256`) and `expected_hash` (64
+  lowercase hexadecimal characters). Entries must name a registered dataset, and
+  `ecommerce_shipping` is required. The loader checks only the format: it never reads or hashes
+  the dataset. Verification happens in LAB code. Never change an expected hash to make a
+  different file pass.
 - **LAB01 model, training and evaluation values are provisional educational defaults**, not
   tuned or validated hyperparameters. They will be re-evaluated with controlled experiments
   during LAB01.
@@ -353,6 +362,40 @@ Write floats with a decimal point (`0.01`, `1.0e-2`): YAML 1.1 reads `1e-2` as a
 
 A new LAB adds its section to `settings.yaml` plus one validator function registered in
 `LAB_VALIDATORS` in `src/config_loader.py`.
+
+### Runtime Initialization
+
+Loading the configuration changes nothing at runtime. `src/runtime.py` applies the runtime
+settings when it is called explicitly; importing it has no side effects.
+
+```python
+from src.config_loader import load_config
+from src.runtime import configure_runtime
+
+config = load_config()
+device = configure_runtime(config)
+```
+
+| Function | Behavior |
+|---|---|
+| `resolve_device(policy)` | `auto`: CUDA if available, else CPU. `cpu`: always CPU. `cuda`: CUDA or `RuntimeConfigurationError`, never a silent fallback |
+| `query_gpu_diagnostics(device)` | Optional GPU information for display only; never changes the device. Per-GPU details are queried only for a CUDA device; a GPU query error is reported as `Not available` with a warning, while other exceptions propagate |
+| `set_random_seed(seed)` | Seeds Python `random`, NumPy's global generator and PyTorch (CPU and CUDA). Not independent generators such as `np.random.default_rng()` |
+| `configure_runtime(config)` | Validates, resolves the device, checks deterministic prerequisites, sets PyTorch intra-op threads, applies the deterministic policy, seeds; returns the device |
+
+These calls change process-wide state on purpose. Only PyTorch intra-op threads are managed
+(not OpenMP/BLAS variables, Scikit-learn thread pools or inter-op threads). With
+`deterministic: true`, operations without a deterministic implementation raise an error, and
+on CUDA the module warns unless `CUBLAS_WORKSPACE_CONFIG` was set to `:4096:8` or `:16:8`
+before Python started. A seed or deterministic mode does not guarantee identical results
+across hardware, platforms or library versions.
+
+An explicit `cpu` policy does not depend on GPU queries and does not initialize CUDA. When
+CUDA is selected, a failing computation stays an error; there is no fallback to CPU.
+
+Runtime tests (`tests/test_runtime.py`) mock CUDA availability to test the device policy;
+that is not evidence of GPU computation. One test needs a real CUDA device and is skipped
+otherwise.
 
 ### Running Configuration Tests
 
@@ -416,8 +459,9 @@ Verify the file:
 Get-FileHash data/ecommerce_shipping/Train.csv -Algorithm SHA256
 ```
 
-The hash must match the SHA-256 above. A matching hash shows the bytes are identical to the
-validated file; it does not prove the labels are correct.
+The hash must match the SHA-256 above, which is also stored in `config/settings.yaml` under
+`dataset_integrity` and checked by the LAB01 notebook before loading. A matching hash shows
+the bytes are identical to the validated file; it does not prove the labels are correct.
 
 ### Schema and Target
 

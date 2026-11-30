@@ -53,6 +53,19 @@ runtime:
 data:
   ecommerce_shipping: data/ecommerce_shipping/Train.csv
 
+# --- Dataset integrity ------------------------------------------------------
+# Expected fingerprint of each registered dataset file, computed over the raw
+# file bytes. This is the validated reference value: never replace it with the
+# hash of a local file just to make verification pass. A match shows that the
+# file content is identical to the validated file. It does not prove that the
+# labels are correct, verify the dataset license or guarantee generalization.
+# Loading this configuration only checks the format; files are not read.
+
+dataset_integrity:
+  ecommerce_shipping:
+    algorithm: sha256
+    expected_hash: "dcdc3fd8f0507ec400174ef70d88d634321cc2ce8f4ea11bf4e8c847fdd325b3"
+
 # --- LAB01 ------------------------------------------------------------------
 # Model, training and evaluation values below are PROVISIONAL EDUCATIONAL
 # DEFAULTS. They are not tuned or experimentally validated and will be

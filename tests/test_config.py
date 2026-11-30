@@ -244,6 +244,7 @@ def test_unsafe_yaml_tags_are_rejected(tmp_path, text):
     [
         "random_seed: 42\nrandom_seed: 7\n",
         "runtime:\n  device: cpu\n  device: cuda\n",
+        "dataset_integrity:\n  ecommerce_shipping:\n    algorithm: sha256\n    algorithm: sha256\n",
     ],
 )
 def test_duplicate_yaml_keys_are_rejected(tmp_path, text):
@@ -278,6 +279,9 @@ def test_non_mapping_root_is_rejected(tmp_path, text):
         "lab01.features.excluded",
         "lab01.split.test_ratio",
         "lab01.training.epochs",
+        "dataset_integrity",
+        "dataset_integrity.ecommerce_shipping.algorithm",
+        "dataset_integrity.ecommerce_shipping.expected_hash",
     ],
 )
 def test_missing_required_key_is_reported_with_full_path(valid_config, key):
@@ -411,6 +415,89 @@ def test_split_ratio_sum_uses_a_tolerance(valid_config):
     split["train_ratio"], split["validation_ratio"], split["test_ratio"] = 0.7, 0.2, 0.1
     assert 0.7 + 0.2 + 0.1 != 1.0  # floating-point sum is not exactly 1
     validate_config(valid_config)
+
+
+# ---------------------------------------------------------------------------
+# Dataset integrity metadata
+# ---------------------------------------------------------------------------
+
+VALIDATED_SHA256 = "dcdc3fd8f0507ec400174ef70d88d634321cc2ce8f4ea11bf4e8c847fdd325b3"
+
+
+def test_default_dataset_integrity_configuration(valid_config):
+    assert valid_config["dataset_integrity"] == {
+        "ecommerce_shipping": {"algorithm": "sha256", "expected_hash": VALIDATED_SHA256}
+    }
+
+
+def test_integrity_validation_checks_metadata_only(valid_config):
+    # A well-formed hash that matches no file is accepted: configuration loading
+    # never reads or hashes datasets.
+    valid_config["dataset_integrity"]["ecommerce_shipping"]["expected_hash"] = "0" * 64
+    validate_config(valid_config)
+
+
+def test_missing_required_dataset_integrity_entry(valid_config):
+    valid_config["data"]["other"] = "data/other/file.csv"
+    valid_config["dataset_integrity"] = {"other": {"algorithm": "sha256", "expected_hash": "a" * 64}}
+    with pytest.raises(ConfigurationError, match="missing required key\\(s\\): dataset_integrity.ecommerce_shipping"):
+        validate_config(valid_config)
+
+
+def test_integrity_entry_for_unregistered_dataset_is_rejected(valid_config):
+    valid_config["dataset_integrity"]["shipments"] = {"algorithm": "sha256", "expected_hash": "a" * 64}
+    with pytest.raises(ConfigurationError, match="unknown key\\(s\\): dataset_integrity.shipments"):
+        validate_config(valid_config)
+
+
+def test_unknown_key_inside_integrity_entry_is_rejected(valid_config):
+    valid_config["dataset_integrity"]["ecommerce_shipping"]["expected_size"] = 440462
+    with pytest.raises(ConfigurationError, match="unknown key\\(s\\): dataset_integrity.ecommerce_shipping.expected_size"):
+        validate_config(valid_config)
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("dataset_integrity", []),
+        ("dataset_integrity", {}),
+        ("dataset_integrity.ecommerce_shipping", "sha256"),
+    ],
+)
+def test_integrity_sections_must_be_mappings(valid_config, key, value):
+    set_key(valid_config, key, value)
+    with pytest.raises(ConfigurationError, match=re.escape(f"Invalid configuration: {key} must be")):
+        validate_config(valid_config)
+
+
+@pytest.mark.parametrize("algorithm", ["md5", "sha1", "SHA256", "", None])
+def test_invalid_hash_algorithm_is_rejected(valid_config, algorithm):
+    valid_config["dataset_integrity"]["ecommerce_shipping"]["algorithm"] = algorithm
+    with pytest.raises(ConfigurationError, match="dataset_integrity.ecommerce_shipping.algorithm must be one of"):
+        validate_config(valid_config)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        VALIDATED_SHA256[:-1],  # 63 characters
+        VALIDATED_SHA256 + "0",  # 65 characters
+        "",
+        "g" + VALIDATED_SHA256[1:],  # non-hexadecimal character
+        VALIDATED_SHA256.upper(),  # uppercase representation
+        VALIDATED_SHA256 + "\n",  # trailing newline
+        " " + VALIDATED_SHA256[1:],
+        None,
+        12345,
+        int(VALIDATED_SHA256, 16),
+        [VALIDATED_SHA256],
+        True,
+    ],
+)
+def test_invalid_expected_hash_is_rejected(valid_config, value):
+    valid_config["dataset_integrity"]["ecommerce_shipping"]["expected_hash"] = value
+    with pytest.raises(ConfigurationError, match="expected_hash must be a string of exactly 64 lowercase"):
+        validate_config(valid_config)
 
 
 # ---------------------------------------------------------------------------
