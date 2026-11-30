@@ -1,0 +1,1073 @@
+# LAB01 — Deep Learning Fundamentals & Neural Networks
+
+## Implementation Status
+
+| Item | Status |
+|---|---|
+| Environment, Docker CPU/CUDA runtimes, configuration, dataset loading and feature contract | **Implemented and validated** in earlier repository steps (see the [root README](../../README.md)) |
+| This document | Curriculum and implementation contract for LAB01 |
+| Notebook `labs/lab01/lab01_deep_learning_fundamentals.ipynb` | **Planned.** It does not exist yet |
+| NumPy exercises, preprocessing, data split, baselines, PyTorch MLP, evaluation, plots | **Planned.** Not implemented, not executed |
+| Model results, training times, CPU/CUDA comparisons | **None exist.** This document reports no experimental results |
+
+Dataset facts in this document were observed during dataset qualification. Everything about
+model behavior is a plan, not an observation.
+
+## Overview
+
+| Property | Value |
+|---|---|
+| Lab ID | LAB01 |
+| Title | Deep Learning Fundamentals & Neural Networks |
+| Module | Introduction to Deep Learning |
+| Training Session | 13 |
+| Duration | 150 minutes (including a 10-minute break) |
+| Audience | Participants with prior Machine Learning knowledge |
+| Domain | Logistics & Supply Chain |
+| Business Problem | Shipment Delay Classification |
+| Dataset | E-Commerce Shipping Data |
+| Framework | PyTorch |
+| Mathematical Implementation | NumPy |
+| Model | Multilayer Perceptron (MLP) |
+| Problem Type | Binary Classification |
+| Difficulty | Introductory Deep Learning / Intermediate Machine Learning |
+
+*Training Session 13* counts sessions of the overall program, continuing the earlier Machine
+Learning training. *LAB01* is the numbering of this repository, which starts at 1. The two
+numbers are independent.
+
+No prior Deep Learning knowledge is assumed. The goal is to explain how and why a neural
+network works, not only to obtain a working model.
+
+**Delivery language:** in the planned notebook, teaching explanations are written in Turkish.
+Code, comments, identifiers and technical terminology are in English.
+
+## Learning Objectives
+
+**Depth levels:**
+
+- **Core:** practiced and checked during the session.
+- **Awareness:** explained and compared, not implemented.
+
+### Conceptual Objectives
+
+| ID | Participants will be able to | Depth | Section |
+|---|---|---|---|
+| LO-01 | Explain the relationship between Artificial Intelligence, Machine Learning and Deep Learning | Core | 01 |
+| LO-02 | Distinguish conventional Machine Learning from Deep Learning | Core | 01 |
+| LO-03 | Explain when Deep Learning is useful and when simpler models may be preferable | Core | 01, 07 |
+| LO-04 | Describe how artificial neurons relate to biological neurons and where the analogy ends | Awareness | 02 |
+| LO-05 | Describe the limitations of a single-layer perceptron | Core | 02 |
+| LO-06 | Explain why nonlinear activation functions are required | Core | 03 |
+| LO-07 | Describe Feedforward Neural Networks and Multilayer Perceptrons | Core | 04 |
+| LO-08 | Distinguish CNN, RNN, LSTM and Transformer architectures conceptually | Awareness | 08 |
+
+### Mathematical Objectives
+
+| ID | Participants will be able to | Depth | Section |
+|---|---|---|---|
+| LO-09 | Explain the mathematical structure of an artificial neuron | Core | 02 |
+| LO-10 | Calculate weighted sums and neuron outputs by hand | Core | 02 |
+| LO-11 | Explain the roles of weights and biases | Core | 03 |
+| LO-12 | Compare Step, Sigmoid, Tanh and ReLU activation functions | Core | 03 |
+| LO-13 | Explain how a loss function measures prediction error | Core | 05 |
+| LO-14 | Describe the purpose of Gradient Descent | Core | 05 |
+| LO-15 | Explain Backpropagation and the role of the chain rule | Core (single neuron); Awareness (multilayer derivation) | 05 |
+| LO-16 | Perform a simple manual parameter update | Core | 05 |
+
+### Practical Objectives
+
+| ID | Participants will be able to | Depth | Section |
+|---|---|---|---|
+| LO-17 | Perform a small forward propagation calculation with NumPy | Core | 04 |
+| LO-18 | Use PyTorch tensors and automatic differentiation | Core | 05, 06 |
+| LO-19 | Build a small binary classification neural network (guided) | Core | 06 |
+| LO-20 | Read, run and explain a basic PyTorch training loop (guided) | Core | 06 |
+| LO-21 | Explain epochs, batches and learning rate | Core | 05, 06 |
+
+### Engineering Objectives
+
+| ID | Participants will be able to | Depth | Section |
+|---|---|---|---|
+| LO-22 | Explain how tabular data is prepared for neural network training without data leakage | Core | 06 |
+| LO-23 | Evaluate a neural network with classification metrics | Core | 07 |
+| LO-24 | Compare a neural network with conventional ML baselines under one protocol | Core | 07 |
+| LO-25 | Explain basic CPU and CUDA execution differences | Awareness | 00, 06 |
+
+## Prerequisites
+
+| Category | Expected knowledge |
+|---|---|
+| Python & Programming | Python fundamentals, functions, lists and dictionaries, NumPy arrays, Pandas DataFrames, basic Object-Oriented Programming |
+| Mathematical Foundations | Scalars, vectors, matrices, matrix multiplication, basic functions, basic probability, a conceptual understanding of derivatives |
+| Machine Learning Foundations | Supervised learning, classification, feature selection, train-validation-test separation, feature scaling, categorical encoding, Logistic Regression, Random Forest, classification metrics, data leakage |
+
+Advanced calculus, advanced linear algebra and prior PyTorch experience are **not** required.
+The necessary mathematics is introduced with small controlled examples. An NVIDIA GPU is not
+required.
+
+## Business Problem
+
+**Shipment Delay Classification:** using operational features of a shipment, predict the
+probability that it is delivered late.
+
+Questions such a prediction could support in a logistics organization include shipment delay
+risk identification, proactive customer communication, logistics exception management,
+operational prioritization and service-level monitoring. These are motivating scenarios.
+They are **not** validated capabilities of any model built in this lab.
+
+> **Prediction-time assumption:** predictions are assumed to be made **before shipment
+> dispatch**. The dataset does not independently prove that every selected feature is
+> available at that moment. This is an explicit educational assumption.
+
+## Dataset
+
+| Property | Value |
+|---|---|
+| Dataset | E-Commerce Shipping Data |
+| Source | Kaggle — [`prachi13/customer-analytics`](https://www.kaggle.com/datasets/prachi13/customer-analytics) |
+| File | `Train.csv` |
+| Local path | `data/ecommerce_shipping/Train.csv` |
+| Rows | 10999 |
+| Raw columns | 12 |
+| Selected raw features | 7 |
+| Missing values | 0 |
+| Duplicate IDs | 0 |
+| Exact duplicate rows | 0 |
+| Target | `Reached.on.Time_Y.N` |
+| Positive class | 1 |
+| Negative class | 0 |
+
+SHA-256 of the validated local file:
+
+```text
+dcdc3fd8f0507ec400174ef70d88d634321cc2ce8f4ea11bf4e8c847fdd325b3
+```
+
+A matching fingerprint shows that the file bytes are identical to the validated file. It does
+not prove that the data or labels are correct.
+
+The file is not in this repository and is not downloaded automatically. Follow
+[Manual Placement](../../README.md#manual-placement) in the root README.
+
+### Dataset Governance
+
+- This is an educational dataset. It has **not** been verified to be production data.
+- Its license and redistribution permission are **not verified**.
+- The repository's [MIT License](../../LICENSE) covers the repository only. It does **not**
+  apply to the dataset.
+- The dataset is not committed to GitHub; each user obtains it manually.
+- Terms of use must be verified separately before corporate training use.
+- The dataset was already used in the earlier Machine Learning training.
+
+## Target Semantics
+
+| Value | Meaning | Count | Percentage |
+|---|---|---:|---:|
+| 1 (positive class) | Late Delivery — did **NOT** reach on time | 6563 | 59.67% |
+| 0 | On Time | 4436 | 40.33% |
+
+Despite the column name `Reached.on.Time_Y.N`, the value `1` means **late**.
+
+The classes are moderately imbalanced, and the positive class is the majority. Accuracy alone
+is not a sufficient evaluation metric.
+
+## Feature Selection Contract
+
+The feature lists come from [`config/settings.yaml`](../../config/settings.yaml). The approved
+membership of each list is enforced by [`src/config_loader.py`](../../src/config_loader.py).
+
+| Type | Features (in `X` order) |
+|---|---|
+| Categorical | `Warehouse_block`, `Mode_of_Shipment`, `Product_importance` |
+| Numerical | `Cost_of_the_Product`, `Prior_purchases`, `Discount_offered`, `Weight_in_gms` |
+
+| Mandatory exclusion | Rationale |
+|---|---|
+| `ID` | Identifier; not a meaningful model input |
+| `Customer_care_calls` | Prediction-time availability is not verified |
+| `Customer_rating` | Potential post-outcome information |
+| `Gender` | No documented operational justification; fairness risk |
+
+Exclusion is a precaution. It does not claim that these columns lack predictive value or that
+leakage is proven. The target is never part of the feature matrix.
+
+**Mandatory interface:** the notebook must build `X` and `y` only through
+`select_lab01_features()` in [`src/data_loading.py`](../../src/data_loading.py). Selecting
+model inputs manually from the DataFrame would bypass the contract and is not allowed.
+
+### Input Dimension
+
+Dataset qualification observed 5 `Warehouse_block`, 3 `Mode_of_Shipment` and 3
+`Product_importance` categories. With 4 numerical features, the expected width after
+preprocessing is 5 + 3 + 3 + 4 = **15**, but only if:
+
+- `OneHotEncoder` uses `drop=None`;
+- every observed category is present in the training split;
+- no other feature transformation is applied.
+
+**The network input dimension must never be hard-coded**, neither as 7 nor as 15. It is read
+from the shape of the preprocessed training matrix.
+
+## Training Schedule
+
+| Section | Topic | Duration |
+|---|---|---:|
+| 01 | Deep Learning Introduction & ML vs DL | 10 min |
+| 02 | Artificial Neurons & Perceptron | 15 min |
+| 03 | Weights, Biases & Activation Functions | 20 min |
+| 04 | Feedforward, MLP & Forward Propagation | 20 min |
+| 05 | Loss, Gradient Descent & Backpropagation | 25 min |
+| — | Break | 10 min |
+| 06 | Building a Neural Network with PyTorch | 25 min |
+| 07 | Model Evaluation & ML Baseline Comparison | 15 min |
+| 08 | CNN, RNN, LSTM & Transformer Overview | 10 min |
+| **Total** | | **150 min** |
+
+- This is 140 minutes of instruction plus a 10-minute break.
+- **Section 00 is a pre-session checkpoint.** Environment installation, Docker image builds and
+  dataset download are completed before the session and are not part of the 150 minutes.
+- Core implementation is an **instructor-guided notebook walkthrough** over prepared cells.
+  Participants are not expected to write the whole training pipeline from scratch.
+- [Optional advanced sections](#optional-advanced-sections) and independent practice are
+  outside the schedule.
+
+> **Feasibility note:** the schedule is dense and has **not been timed in a live or rehearsal
+> delivery**. Sections 05, 06 and 07 carry the highest risk. Each section therefore separates
+> a core path from supporting material. If time runs short, supporting material is shown
+> briefly or moved to independent practice; mandatory topics are not dropped.
+
+## Notebook Section Architecture
+
+Planned notebook: `labs/lab01/lab01_deep_learning_fundamentals.ipynb` (**not yet created**).
+
+Each section contract below defines the same items. Formulas are numbered M1–M8 in
+[Mathematical Foundations](#mathematical-foundations). Visualizations are listed with their
+priority in the [Visualization Plan](#visualization-plan).
+
+### Section 00 — Environment & Dataset Readiness
+
+- **Duration:** pre-session checkpoint (not timed).
+- **Learning objectives:** confirm a working environment; support LO-25.
+- **Conceptual scope:** environment validation and dataset validation are **separate** checks.
+  Installed accelerator build, CUDA availability and the selected device are three different
+  facts.
+- **Mathematical scope:** none.
+- **Planned implementation:**
+  - Environment: Python version, PyTorch version, installed accelerator build, CUDA
+    availability, device selection policy with CPU fallback.
+  - Dataset: configuration loading, dataset loading, fingerprint verification with
+    `compute_dataset_fingerprint()`, feature contract verification.
+
+  ```python
+  config = load_config()
+  dataframe = load_ecommerce_shipping(config)
+  X, y = select_lab01_features(dataframe, config)
+  ```
+
+- **Planned visualizations:** none.
+- **Expected learning evidence:** the participant's readiness cells run without errors and
+  report the active device.
+- **Student checkpoint:** state which PyTorch build is installed, which device is active and why.
+- **Engineering considerations:** `torch.cuda.is_available() == True` says CUDA can be used; it
+  guarantees nothing about training performance. A CPU fallback is valid for `auto` only.
+
+### Section 01 — Deep Learning Introduction & ML vs DL
+
+- **Duration:** 10 minutes.
+- **Learning objectives:** LO-01, LO-02, LO-03.
+- **Conceptual scope:** AI, Machine Learning, Deep Learning; representation learning; explicit
+  feature engineering versus learned feature representations; benefits and limitations of Deep
+  Learning; data, compute and interpretability considerations.
+
+  | Dimension | Conventional ML | Deep Learning |
+  |---|---|---|
+  | Feature engineering | Often explicit | May learn intermediate representations |
+  | Data requirements | Often lower | Often higher |
+  | Computational cost | Often lower | Often higher |
+  | Unstructured data | Depends on representation | Major application area |
+  | Interpretability | Model-dependent | Often more difficult |
+  | Tabular data | Frequently competitive | Not automatically superior |
+
+  These are tendencies, not rules. Logistics examples: freight cost estimation, shipment delay
+  classification, demand forecasting, warehouse image inspection, document understanding.
+- **Mathematical scope:** none.
+- **Planned implementation:** none; discussion.
+- **Planned visualizations:** V01 AI–ML–DL relationship; V02 conventional ML versus Deep
+  Learning pipeline.
+- **Expected learning evidence:** a justified model-family choice for a given logistics case.
+- **Student checkpoint:** for a given logistics problem, explain whether a conventional ML or a
+  Deep Learning model is a reasonable starting point.
+- **Engineering considerations:** start from a baseline; model complexity must be justified.
+
+### Section 02 — Artificial Neurons & Perceptron
+
+- **Duration:** 15 minutes.
+- **Learning objectives:** LO-04, LO-05, LO-09, LO-10.
+- **Conceptual scope:** biological and artificial neuron, inputs, weights, bias, weighted
+  summation, activation, output, perceptron, decision boundary, linear separability. The
+  biological neuron is only a **simplified inspiration**; artificial neural networks are not
+  copies of the brain.
+- **Mathematical scope:** M1 (with M2 Step).
+- **Planned implementation:** manual computation on synthetic logistics-style inputs; scalar
+  weighted sum; NumPy dot product; step activation; basic perceptron prediction; linear decision
+  boundary.
+- **Planned visualizations:** V03 neuron diagrams; V04 perceptron decision boundary on linearly
+  separable data, with XOR shown as the counterexample.
+- **Expected learning evidence:** a hand calculation that matches the NumPy result.
+- **Student checkpoint:** compute a weighted sum and perceptron output; name each component.
+- **Engineering considerations:** synthetic inputs must be labeled synthetic. The XOR
+  *limitation* is core; implementing a solution is [Advanced A](#advanced-a--xor--nonlinear-decision-boundaries).
+
+### Section 03 — Weights, Biases & Activation Functions
+
+- **Duration:** 20 minutes.
+- **Learning objectives:** LO-06, LO-11, LO-12.
+- **Conceptual scope:** trainable parameters, weight initialization, bias, linear versus
+  nonlinear transformation, saturation, vanishing-gradient intuition, dying-ReLU intuition,
+  hidden-layer activation selection, binary output semantics. Without a nonlinearity, stacked
+  linear layers reduce to a single linear (affine) transformation.
+- **Mathematical scope:** M2: ranges, behavior, differentiability, gradients, common uses. The
+  step function has zero derivative everywhere except at its jump, where it is undefined, so it
+  gives gradient-based learning no useful signal and is not a standard hidden activation.
+- **Planned implementation:** NumPy activation functions; controlled weight and bias changes;
+  output comparison.
+- **Planned visualizations:** V05 activation curves; V06 derivative curves; V07 effect of
+  weights and bias on output and decision boundary.
+- **Expected learning evidence:** correct activation outputs and an explanation of one change
+  in a weight or bias.
+- **Student checkpoint:** for the same weighted input, calculate and compare Sigmoid, Tanh and
+  ReLU outputs.
+- **Engineering considerations:** the ReLU derivative at zero is an implementation convention;
+  state the one used (PyTorch uses 0). Initialization is explained at intuition level only.
+
+### Section 04 — Feedforward, MLP & Forward Propagation
+
+- **Duration:** 20 minutes.
+- **Learning objectives:** LO-07, LO-17.
+- **Conceptual scope:** input, hidden and output layers; dense (fully connected) layers;
+  feedforward network; MLP; forward propagation; learned representation; matrix and batch
+  dimensions; trainable parameter count.
+- **Mathematical scope:** M3, M4.
+- **Planned implementation:** a **small** network on a synthetic input matrix: one hidden layer,
+  ReLU, output logit, shape checks, parameter count, comparison with `torch.nn.Linear` using
+  identical weights.
+- **Planned visualizations:** V08 MLP architecture; V09 forward data flow with tensor shapes and
+  parameter count breakdown.
+- **Expected learning evidence:** NumPy and `nn.Linear` outputs agree within a stated floating
+  point tolerance.
+- **Student checkpoint:** calculate the trainable parameter count of a small network and explain
+  the output tensor shape.
+- **Engineering considerations:** make the weight-matrix transpose between the NumPy convention
+  and `nn.Linear` explicit.
+
+### Section 05 — Loss, Gradient Descent & Backpropagation
+
+- **Duration:** 25 minutes.
+- **Learning objectives:** LO-13, LO-14, LO-15, LO-16, LO-18, LO-21.
+- **Conceptual scope:** prediction error, loss and objective function, Binary Cross-Entropy,
+  gradients and partial derivatives, chain rule, Gradient Descent, learning rate,
+  Backpropagation, optimization; epoch, batch and iteration.
+  **Backpropagation computes gradients. The optimizer uses gradients to update parameters.**
+- **Mathematical scope:** M5–M8.
+- **Planned implementation:** small loss calculation; one-dimensional Gradient Descent; manual
+  gradient and update for a single neuron; loss before and after the update; comparison with
+  PyTorch autograd; gradient reset; role of `optimizer.step()`.
+- **Planned visualizations:** V10 loss landscape; V11 Gradient Descent trajectory with learning
+  rate effect; V12 forward/backward computation graph and gradient flow.
+- **Expected learning evidence:** manual gradients match autograd within a stated tolerance.
+- **Student checkpoint:** perform one parameter update and distinguish the jobs of
+  Backpropagation and the optimizer.
+- **Engineering considerations:** a single update is **not** guaranteed to reduce the loss (for
+  example with a large learning rate, or when a mini-batch update is measured on other data).
+  PyTorch accumulates gradients, so they must be reset. A full multilayer Backpropagation
+  implementation is optional ([Advanced B](#advanced-b--neural-network-from-scratch-with-numpy)).
+
+### Section 06 — Building a Neural Network with PyTorch
+
+- **Duration:** 25 minutes (instructor-guided walkthrough over prepared cells).
+- **Learning objectives:** LO-18, LO-19, LO-20, LO-21, LO-22, LO-25.
+- **Conceptual scope:** the earlier mathematics applied to the real classification problem;
+  `torch.Tensor`, `torch.autograd`, `nn.Module`, `nn.Linear`, `nn.ReLU`,
+  `nn.BCEWithLogitsLoss`, `torch.optim.SGD`, `TensorDataset` (or a simple `Dataset`),
+  `DataLoader`.
+- **Mathematical scope:** M3–M8 as used by the library.
+- **Planned implementation:**
+  1. Load configuration and dataset.
+  2. Extract approved features and target.
+  3. Create a stratified train-validation-test split.
+  4. Fit preprocessing on the training split only.
+  5. Transform validation and test data without refitting.
+  6. Convert model inputs and targets to tensors.
+  7. Create a `TensorDataset` or simple `Dataset`.
+  8. Create `DataLoader` instances.
+  9. Resolve the execution device.
+  10. Initialize an MLP with `nn.Module`.
+  11. Define `BCEWithLogitsLoss`.
+  12. Define the SGD optimizer.
+  13. Implement a basic training loop.
+  14. Evaluate training and validation loss.
+  15. Track learning curves.
+  16. Preserve the final candidate model state for evaluation.
+
+  Steps 1–5 reuse concepts participants already know and are walked through quickly; the time
+  budget concentrates on steps 6–15.
+
+  **Tensor contract:**
+
+  | Item | Requirement |
+  |---|---|
+  | Feature dtype | `float32` |
+  | Target dtype | `float32` (required by `BCEWithLogitsLoss`) |
+  | Input shape | `batch_size × input_dim` |
+  | Output shape | `batch_size × 1` |
+  | Target shape | Identical to the output shape; never rely on accidental broadcasting |
+
+  **Logit contract:** the output layer emits one raw logit. No Sigmoid is placed before
+  `BCEWithLogitsLoss`. `torch.sigmoid` is applied only to convert logits to probabilities.
+
+  The training steps must stay visible (illustrative contract, not an implementation):
+
+  ```python
+  model.train()
+
+  optimizer.zero_grad()
+  logits = model(inputs)
+  loss = loss_function(logits, targets)
+  loss.backward()
+  optimizer.step()
+  ```
+
+  **Validation:** `model.eval()` and `torch.no_grad()` or `torch.inference_mode()`; no gradient
+  updates and no optimizer step. `model.eval()` and disabling gradients are different things.
+  This architecture has no Dropout or BatchNorm, but the mode calls remain mandatory practice.
+
+  **Epoch loss:** the last batch may be smaller. Report the sample-weighted mean,
+  `sum(batch_mean_loss × batch_size) / number_of_samples`, not the unweighted mean of batch
+  means. State whether training loss is accumulated during the epoch or recomputed after it.
+
+- **Planned visualizations:** V09 (reused with real shapes) and the preprocessing/training
+  workflow with device placement (V13); V14 training and validation loss curves.
+- **Expected learning evidence:** the participant can explain each line of the training loop and
+  read the loss curves.
+- **Student checkpoint:** change **one** training parameter in a controlled example, predict the
+  effect first, then compare. The change is made in memory for the exercise; `settings.yaml`
+  stays unchanged. Comparisons use validation data only.
+- **Engineering considerations:** no hyperparameter search or experiment grid in the core
+  session. Losses and gradients are checked to be finite.
+
+### Section 07 — Model Evaluation & ML Baseline Comparison
+
+- **Duration:** 15 minutes (instructor-guided).
+- **Learning objectives:** LO-03, LO-23, LO-24.
+- **Conceptual scope:** candidate models `DummyClassifier` (reference),
+  `LogisticRegression`, `RandomForestClassifier` and the PyTorch MLP; fair comparison; model and
+  threshold selection; protected test set. See
+  [Model Evaluation Strategy](#model-evaluation-strategy).
+- **Mathematical scope:** confusion matrix counts and metric definitions (prior ML knowledge).
+- **Planned implementation:** baselines and MLP evaluated on the same validation split with one
+  metric function; selection; one final test evaluation.
+- **Planned visualizations:** V15 confusion matrix, ROC curve and Precision–Recall curve; V16
+  model comparison table or chart with training time.
+- **Expected learning evidence:** a written conclusion that cites actual validation results and
+  their limitations.
+- **Student checkpoint:** explain what two chosen metrics say about the compared models, and why
+  an MLP may not outperform a Random Forest.
+- **Engineering considerations:** a better Deep Learning result is **not** an acceptance
+  criterion. Baselines may be trained in prepared cells to protect the time budget.
+
+### Section 08 — CNN, RNN, LSTM & Transformer Overview
+
+- **Duration:** 10 minutes (instructor-guided).
+- **Learning objectives:** LO-08.
+- **Conceptual scope:** architecture awareness only.
+
+  | | MLP | CNN | RNN | LSTM | Transformer |
+  |---|---|---|---|---|---|
+  | Problem addressed | General nonlinear mapping | Local and spatial structure | Order-dependent data | Keeping information over longer sequences | Relationships between elements |
+  | Typical input | Fixed-size feature vectors | Images, grids | Sequences | Sequences | Sequences or sets of tokens |
+  | Intuition | Dense layers with nonlinearities | Shared filters over local regions | Hidden state updated step by step | Gates control what is kept and forgotten | Attention weighs elements against each other |
+  | Main advantage | Simple and flexible | Efficient reuse of weights | Handles variable-length order | Often retains information better than a plain RNN | Parallelizable training; can relate distant elements |
+  | Important limitation | No built-in spatial or order structure | Local view per layer | Hard to learn long dependencies | Sequential computation, more parameters | Often needs much data and compute |
+  | Logistics use case | Tabular shipment risk | Package damage inspection | Sequential logistics events | Demand and shipment sequence modeling | Document understanding and sequence tasks |
+
+  These describe typical designs, not every variant.
+- **Mathematical scope:** none.
+- **Planned implementation:** none. No CNN, RNN, LSTM or Transformer model is built.
+- **Planned visualizations:** V17 comparison matrix with simple sketches of CNN feature
+  extraction, an unrolled RNN, LSTM gates and self-attention.
+- **Expected learning evidence:** an architecture choice with one stated trade-off.
+- **Student checkpoint:** select a suitable architecture for a logistics problem and justify it.
+- **Engineering considerations:** an architecture matching a data type does not guarantee that it
+  beats simpler models.
+
+## Mathematical Foundations
+
+**Notation:** `m` samples (batch size), `n` features, layer index `l`. Logarithms are natural.
+NumPy examples use a **batch-first** convention: one sample per row.
+
+**M1 — Artificial neuron**
+
+$$
+z = \sum_{i=1}^{n} w_i x_i + b = \mathbf{w}^{T}\mathbf{x} + b, \qquad a = g(z)
+$$
+
+`x` is the input vector, `w` the weights (influence of each input), `b` the bias (shifts the
+threshold), `z` the weighted sum (pre-activation), `g` the activation and `a` the output.
+
+**M2 — Activation functions**
+
+$$
+\mathrm{Step}(z) = 1 \text{ if } z \ge 0, \text{ otherwise } 0
+$$
+
+$$
+\sigma(z) = \frac{1}{1+e^{-z}}, \qquad \sigma'(z) = \sigma(z)\,(1-\sigma(z))
+$$
+
+$$
+\tanh(z)=\frac{e^z-e^{-z}}{e^z+e^{-z}}, \qquad \tanh'(z) = 1-\tanh^{2}(z)
+$$
+
+$$
+\mathrm{ReLU}(z)=\max(0,z), \qquad \mathrm{ReLU}'(z) = 1 \text{ if } z>0, \; 0 \text{ if } z<0
+$$
+
+| Function | Output range | Gradient behavior | Typical use |
+|---|---|---|---|
+| Step | {0, 1} | Zero or undefined | Classic perceptron |
+| Sigmoid | (0, 1) | Saturates for large \|z\|; maximum 0.25 | Binary probability from a logit |
+| Tanh | (−1, 1) | Saturates for large \|z\|; zero-centered | Some hidden and recurrent layers |
+| ReLU | [0, ∞) | Constant for z > 0; zero for z < 0 (dying-ReLU risk) | Common hidden-layer default |
+
+**M3 — Layer forward propagation**
+
+$$
+Z^{(l)}=A^{(l-1)}W^{(l)}+b^{(l)}, \qquad A^{(l)}=g^{(l)}(Z^{(l)}), \qquad A^{(0)} = X
+$$
+
+| Symbol | Shape |
+|---|---|
+| A at layer l−1 | `(m, n_in)` |
+| W at layer l | `(n_in, n_out)` |
+| b at layer l | `(1, n_out)`, broadcast over rows |
+| Z and A at layer l | `(m, n_out)` |
+
+`torch.nn.Linear(n_in, n_out)` stores `weight` with shape `(n_out, n_in)` and computes
+`x @ weight.T + bias`. Its `weight` is the transpose of `W` above.
+
+**M4 — Trainable parameters of a dense layer:** `n_in × n_out + n_out`.
+
+**M5 — Binary Cross-Entropy**, for label `y` in {0, 1} and probability `p`:
+
+$$
+L=-[y\log(p)+(1-y)\log(1-p)]
+$$
+
+For a batch, the lab uses the mean over samples. With a logit `z`:
+
+$$
+p=\sigma(z)
+$$
+
+`BCEWithLogitsLoss` computes the same quantity **directly from the logit** in a numerically
+stable form. Computing `p` first and then `log(p)` can fail when `p` rounds to 0 or 1.
+
+**M6 — Gradient Descent**
+
+$$
+\theta_{t+1} = \theta_t-\eta\nabla_{\theta}L(\theta_t)
+$$
+
+`θ` are the parameters and `η` is the learning rate. In mini-batch training, `L` is the loss of
+the current batch. The lab uses plain SGD (no momentum, no weight decay).
+
+**M7 — Chain rule**
+
+$$
+\frac{\partial L}{\partial w}
+= \frac{\partial L}{\partial a}
+\frac{\partial a}{\partial z}
+\frac{\partial z}{\partial w}
+$$
+
+**M8 — Sigmoid-logit neuron with Binary Cross-Entropy** (here `a = p`):
+
+$$
+\frac{\partial L}{\partial z}=p-y, \qquad
+\frac{\partial L}{\partial w_i}=(p-y)\,x_i, \qquad
+\frac{\partial L}{\partial b}=p-y
+$$
+
+The simple form `p − y` results from combining Binary Cross-Entropy **with** the sigmoid: the
+factor `p(1 − p)` cancels. It is not a general derivative for every loss and activation.
+
+## End-to-End Methodology
+
+```text
+Environment Readiness
+        |
+Configuration Loading
+        |
+Raw Dataset Loading
+        |
+Dataset Validation
+        |
+Approved Feature Extraction
+        |
+Stratified Data Splitting
+        |
+Training-Only Preprocessing Fit
+        |
+Validation/Test Transformation
+        |
+        +-------------------------------+
+        |                               |
+Conventional ML Baselines       Tensor Conversion & DataLoader
+        |                               |
+        |                       PyTorch MLP Training
+        |                               |
+        +---------------+---------------+
+                        |
+              Validation Evaluation
+                        |
+                 Model Selection
+                        |
+        Final Held-Out Test Evaluation
+                        |
+             Engineering Conclusions
+```
+
+Tensor conversion and `DataLoader` creation belong only to the PyTorch branch. Scikit-learn
+baselines receive arrays or DataFrames.
+
+```yaml
+split:
+  strategy: stratified
+  train_ratio: 0.70
+  validation_ratio: 0.15
+  test_ratio: 0.15
+```
+
+The random seed is `42`. Ratios and seed are read from the configuration. Required checks:
+
+- sample indices of the three splits are disjoint, with no overlap and no lost samples;
+- split sizes match the ratios (up to rounding);
+- both classes are represented in every split, in similar proportions;
+- the same inputs reproduce the same split;
+- all models share this one split.
+
+**Relation to the earlier ML labs:** equal seed and ratios do **not** prove an identical split.
+That claim would also require verifying the split procedure, the source row order and the
+sample IDs (or split fingerprints). Without this verification, results are described only as a
+**same-dataset educational benchmark**.
+
+**Seed handling:** loading the configuration applies no seed. The notebook must seed
+explicitly (split, Python, NumPy, PyTorch, `DataLoader` shuffling) and document it.
+`deterministic: false` means deterministic algorithms are not enforced; a seed does not make
+CPU and CUDA results bitwise identical.
+
+## Data Preprocessing Strategy
+
+| Component | Applied to |
+|---|---|
+| `ColumnTransformer` | Combines both branches |
+| `OneHotEncoder(handle_unknown="ignore")` (`drop=None`) | Categorical features |
+| `StandardScaler` | Numerical features |
+
+- Feature lists come from `settings.yaml`.
+- Preprocessing is **fitted on the training split only**. Validation and test data are only
+  transformed.
+- The output must be a dense numeric array for the tensor branch; its width defines
+  `input_dim`.
+
+**Why scale?** Feature magnitudes affect gradient magnitudes, which affects optimization,
+sensitivity to the learning rate and training stability. Scaling often helps gradient-based
+training; it does not guarantee a benefit for every network or optimizer.
+
+The dataset contract rejects missing values, so the core pipeline needs no imputation. SMOTE,
+resampling, dimensionality reduction and feature engineering are not part of LAB01.
+
+## Network Architecture & Training Configuration
+
+```text
+Input Features (input_dim, derived at runtime)
+        |
+Linear(input_dim, 16)
+        |
+ReLU
+        |
+Linear(16, 8)
+        |
+ReLU
+        |
+Linear(8, 1)
+        |
+Single Raw Logit
+```
+
+All values below are **PROVISIONAL EDUCATIONAL DEFAULTS** from
+[`config/settings.yaml`](../../config/settings.yaml). They are not optimized or experimentally
+validated, and nothing is claimed about convergence or performance.
+
+| Parameter | Value | Configuration key |
+|---|---|---|
+| Hidden layers | `[16, 8]` | `lab01.model.hidden_layers` |
+| Activation | ReLU | `lab01.model.activation` |
+| Output units | 1 | `lab01.model.output_units` |
+| Epochs | 20 | `lab01.training.epochs` |
+| Batch size | 64 | `lab01.training.batch_size` |
+| Learning rate | 0.01 | `lab01.training.learning_rate` |
+| Optimizer | SGD | `lab01.training.optimizer` |
+| Loss function | `BCEWithLogitsLoss` (`bce_with_logits`) | `lab01.training.loss_function` |
+| Data type | `float32` | `runtime.dtype` |
+| Device | `auto` | `runtime.device` |
+| CPU threads | 2 | `runtime.num_threads` |
+| DataLoader workers | 0 | `runtime.num_workers` |
+| Deterministic mode | `false` | `runtime.deterministic` |
+| Decision threshold | 0.5 | `lab01.evaluation.decision_threshold` |
+| Primary metric | ROC-AUC (`roc_auc`) | `lab01.evaluation.primary_metric` |
+| Random seed | 42 | `random_seed` |
+
+The notebook reads these keys instead of repeating the values.
+
+## CPU & CUDA Execution Strategy
+
+| Device policy | Behavior |
+|---|---|
+| `auto` | CUDA when available, otherwise CPU |
+| `cpu` | Force CPU execution |
+| `cuda` | Require CUDA; fail with a clear error if unavailable (no silent fallback) |
+
+The configuration loader validates the value; resolving it to a `torch.device` is **planned**
+notebook work. `DL_LABS_ACCELERATOR` in Docker describes the installed PyTorch build and is not
+the device policy.
+
+- The notebook **must run in a CPU-only environment**. CUDA is supported but never required.
+- The reference machine used for resource planning has an AMD Ryzen 7 7445HS, 16 GB RAM and an
+  NVIDIA GeForce RTX 4050 Laptop GPU (6 GiB VRAM). LAB01 must not depend on this hardware.
+- The core session includes only a short device demonstration: model and tensors must be on the
+  same device.
+- For a small tabular MLP, transfer and launch overhead can make the **CPU faster than the
+  GPU**.
+
+**Conditions for any CPU/GPU timing comparison** (optional, [Advanced E](#advanced-e--cpu-vs-cuda-benchmark)):
+same architecture, same initial model state, same input tensors, same workload and precision,
+warm-up runs, multiple repetitions, CUDA synchronization before reading timers, initialization
+and transfer overhead reported separately, and clearly defined timing boundaries. No
+performance conclusion is drawn from a single measurement.
+
+## Model Evaluation Strategy
+
+| Candidate | Role |
+|---|---|
+| `DummyClassifier` | Simple reference baseline |
+| `LogisticRegression` | Linear baseline |
+| `RandomForestClassifier` | Nonlinear tree-ensemble baseline |
+| PyTorch MLP | Deep Learning candidate |
+
+| Metric | Computed from |
+|---|---|
+| Accuracy, Precision, Recall, F1-Score | Class predictions after applying the probability threshold |
+| ROC-AUC (**primary ranking metric**), Average Precision | **Continuous scores** (probabilities or decision scores), never hard predictions |
+| Confusion Matrix | Thresholded class predictions |
+
+The positive class is `1 — Late Delivery`. Because it is also the majority, a trivial predictor
+can look strong on some threshold-based metrics; always read them next to the Dummy reference.
+A non-informative ranking has ROC-AUC 0.5, and its Average Precision is close to the positive
+class prevalence.
+
+### Fair Comparison
+
+Same raw dataset, approved features, target semantics, train-validation-test partitions,
+evaluation protocol, metric definitions and comparable preprocessing information; **no tuning
+on the test set**. Any model-specific preprocessing must be justified (for example, trees do
+not require scaling, although sharing the scaled matrix is acceptable and simpler).
+
+**Timing policy:** preprocessing time and model training time are measured and reported
+**separately**. Shared preprocessing is reported once. For each model, the timed boundary is
+model fitting only; the device is stated, and any comparison between models names whether all
+ran on CPU. Single-run times are indicative, not benchmarks.
+
+**Baseline hyperparameters:** `settings.yaml` currently defines none, so this document states
+no values. See the [Implementation Roadmap](#implementation-roadmap).
+
+### Selection and Test Policy
+
+1. All comparisons are made on the **validation** split.
+2. The final model is the candidate with the best validation value of the primary metric,
+   under rules (including tie handling and the model state to keep) declared **before**
+   results are seen. The Dummy model is a reference, not a selection candidate.
+3. The decision threshold starts at 0.5. Any alternative is chosen on validation data only.
+4. Only after model and threshold are final is the **held-out test set** used, to evaluate the
+   selected configuration. Nothing is changed afterwards in response to the result.
+
+`protect_test_set: true` records this policy; it does not technically block access, so the
+notebook must enforce it.
+
+### Conventional ML vs Deep Learning
+
+Comparing the MLP with conventional baselines is a central goal of the lab. The MLP is **not**
+required to win. The conclusion must report actual results and weigh predictive performance,
+training cost, complexity and interpretability. Because this dataset was used in the earlier ML
+training, the comparison is **not** independent evidence of production generalization.
+
+## Visualization Plan
+
+All visualizations are **planned**; none exist yet. *Conceptual* figures are illustrations and
+must be labeled as such. *Result* figures may be created only from real executed results.
+**Core** figures are shown during the session; **Supporting** figures may be shown briefly or
+left for independent study.
+
+| ID | Visualization | Learning purpose | Type | Priority | Section |
+|---|---|---|---|---|---|
+| V01 | AI–ML–DL Relationship | Conceptual hierarchy | Conceptual | Core | 01 |
+| V02 | Conventional ML vs Deep Learning Pipeline | Where representations come from | Conceptual | Supporting | 01 |
+| V03 | Artificial Neuron Diagram (beside a biological neuron) | Neuron components | Conceptual | Core | 02 |
+| V04 | Perceptron Decision Boundary, with XOR | Linear separability | Conceptual (synthetic) | Core | 02 |
+| V05 | Activation Function Curves | Nonlinear behavior | Conceptual | Core | 03 |
+| V06 | Activation Derivatives | Gradient intuition | Conceptual | Core | 03 |
+| V07 | Effect of Weights and Bias | Output and boundary changes | Conceptual (synthetic) | Supporting | 03 |
+| V08 | MLP Architecture | Layer relationships | Conceptual | Core | 04 |
+| V09 | Forward Propagation and Tensor Shape Diagram, with parameter counts | Data flow and matrix dimensions | Conceptual | Core | 04, 06 |
+| V10 | Loss Landscape | Optimization intuition | Conceptual (synthetic) | Supporting | 05 |
+| V11 | Gradient Descent Trajectory and Learning Rate Effect | Parameter updates | Conceptual (synthetic) | Core | 05 |
+| V12 | Backpropagation Graph | Gradient flow through layers | Conceptual | Core | 05 |
+| V13 | Preprocessing, Training Workflow and Device Placement | Pipeline orientation | Conceptual | Supporting | 06 |
+| V14 | Training/Validation Loss Curves | Learning behavior | Result | Core | 06 |
+| V15 | Confusion Matrix, ROC Curve, Precision–Recall Curve | Errors, ranking quality, positive class performance | Result | Core | 07 |
+| V16 | Model Comparison Table or Chart, with training time | Comparative evaluation | Result | Core | 07 |
+| V17 | Architecture Comparison (CNN, RNN, LSTM, Transformer sketches) | Architecture awareness | Conceptual | Core | 08 |
+
+## Student Exercises & Checkpoints
+
+The **core checkpoints** are the one *Student checkpoint* in each section contract. They fit
+inside the section durations. The exercise bank below supports them: items marked **Core** are
+what the checkpoints draw on; **Practice** items are optional independent work outside the
+150 minutes. No solutions or student guide are included at this stage.
+
+| Category | Exercise | Section | Scope |
+|---|---|---|---|
+| Conceptual | Explain the difference between ML and DL | 01 | Core |
+| Conceptual | Identify the parts of an artificial neuron | 02 | Core |
+| Conceptual | Explain why nonlinear activation is necessary | 03 | Practice |
+| Conceptual | Distinguish Backpropagation from Gradient Descent | 05 | Core |
+| Mathematical | Calculate a weighted sum | 02 | Core |
+| Mathematical | Apply activation functions by hand | 03 | Core |
+| Mathematical | Calculate a small layer output | 04 | Practice |
+| Mathematical | Calculate a trainable parameter count | 04 | Core |
+| Mathematical | Calculate Binary Cross-Entropy for one prediction | 05 | Practice |
+| Mathematical | Perform one parameter update | 05 | Core |
+| Practical | Modify a weight or bias | 03 | Practice |
+| Practical | Compare activation outputs | 03 | Core |
+| Practical | Inspect tensor shapes | 04 | Core |
+| Practical | Change the learning rate in a controlled example | 06 | Core |
+| Practical | Inspect training and validation curves | 06 | Practice |
+| Practical | Compare model evaluation metrics | 07 | Core |
+| Engineering | Identify a preprocessing leakage scenario | 06 | Practice |
+| Engineering | Explain why the target cannot be a feature | 06 | Practice |
+| Engineering | Interpret CPU/GPU timing differences | Advanced E | Practice |
+| Engineering | Explain why an MLP may not outperform a Random Forest | 07 | Core |
+| Engineering | Select a suitable architecture for a logistics problem | 08 | Core |
+
+## Optional Advanced Sections
+
+These are **outside the 150-minute schedule**. They are an extension plan under instructor
+control; there is no commitment that all of them will be implemented.
+
+### Advanced A — XOR & Nonlinear Decision Boundaries
+
+Single-layer perceptron limitation, nonlinear classification, hidden layer contribution.
+
+### Advanced B — Neural Network from Scratch with NumPy
+
+Manual forward propagation, multilayer Backpropagation with analytical gradients, parameter
+updates, a NumPy training loop, gradient checking and comparison with PyTorch autograd.
+
+### Advanced C — Learning Rate & Optimization Experiments
+
+Controlled learning rate experiments: convergence, oscillation, instability and validation loss
+interpretation.
+
+### Advanced D — Model Capacity & Overfitting
+
+Small versus wider MLP, parameter counts, underfitting, overfitting and the generalization gap.
+
+### Advanced E — CPU vs CUDA Benchmark
+
+Synchronized measurements, warm-up, repeated runs, batch size impact, transfer overhead and
+resource consumption, under the [timing conditions](#cpu--cuda-execution-strategy).
+
+### Advanced F — Architecture Selection Workshop
+
+Logistics scenarios, architecture choice, computational trade-offs, data requirements and model
+limitations.
+
+Advanced experiments never use the test set.
+
+## Running Instructions
+
+> The notebook is **not yet created**. These commands start the environment in which it is
+> planned to run. Complete [dataset placement](../../README.md#manual-placement) first.
+
+### Local Environment
+
+```powershell
+# Choose exactly one profile
+uv sync --locked --extra cpu
+uv sync --locked --extra cuda
+```
+
+With a synchronized environment, start JupyterLab from the repository root:
+
+```powershell
+uv run --no-sync jupyter lab
+```
+
+### Docker CPU
+
+```powershell
+docker compose --profile cpu up --build -d
+docker compose logs dl-lab-cpu
+```
+
+### Docker CUDA
+
+```powershell
+docker compose --profile cuda up --build -d
+docker compose logs dl-lab-cuda
+```
+
+If the image already exists and dependencies have not changed, omit `--build`:
+
+```powershell
+docker compose --profile cpu up -d     # or: --profile cuda
+```
+
+Open `http://127.0.0.1:8888` using the tokenized URL from the logs. Token authentication stays
+enabled; do not share or commit the token. **Run only one Docker profile at a time** (both use
+port 8888; stop a local JupyterLab on that port too). Stop with
+`docker compose --profile cpu down` or `docker compose --profile cuda down`. See
+[Docker Environment Setup](../../README.md#docker-environment-setup) for details.
+
+## Expected Learning Outcomes
+
+After LAB01, participants can:
+
+- explain the mathematical structure of an artificial neuron;
+- calculate the forward pass of a small network;
+- interpret activation function behavior;
+- explain how loss, gradients and optimization are related;
+- state what Backpropagation computes and why it is needed;
+- read and explain a basic PyTorch training loop;
+- run a simple MLP;
+- apply leakage prevention when preprocessing tabular data;
+- interpret classification metrics;
+- compare Deep Learning with conventional ML models;
+- explain the CPU and CUDA device policy;
+- explain the basic differences between CNN, RNN, LSTM and Transformer architectures.
+
+No outcome depends on a model reaching a particular accuracy or ROC-AUC.
+
+## Notebook Engineering Acceptance Criteria
+
+These are implementation gates for the **future** notebook. None has been evaluated.
+
+**Status of every criterion: PLANNED — Pending Notebook Implementation and Validation**
+
+| ID | Future Notebook Acceptance Criteria |
+|---|---|
+| NB-01 | Notebook executes from a fresh kernel |
+| NB-02 | Existing configuration loader is reused |
+| NB-03 | Existing data loading module is reused |
+| NB-04 | Approved feature selection contract is enforced |
+| NB-05 | Dataset fingerprint is verified |
+| NB-06 | Runtime device policy is implemented correctly |
+| NB-07 | CPU execution is supported |
+| NB-08 | CUDA execution is supported |
+| NB-09 | Random seed handling is documented |
+| NB-10 | Artificial neuron calculations are demonstrated |
+| NB-11 | Activation functions are implemented and visualized |
+| NB-12 | NumPy forward propagation is demonstrated |
+| NB-13 | Matrix and tensor dimensions are explained |
+| NB-14 | Gradient Descent is demonstrated |
+| NB-15 | Backpropagation and autograd are explained |
+| NB-16 | Stratified split is reproducible |
+| NB-17 | Split overlap is prevented |
+| NB-18 | Preprocessing is fitted on training data only |
+| NB-19 | Neural network input dimension is dynamic |
+| NB-20 | Tensor dtype and shape contracts are enforced |
+| NB-21 | MLP uses native PyTorch APIs |
+| NB-22 | `BCEWithLogitsLoss` receives raw logits |
+| NB-23 | Training and validation modes are correct |
+| NB-24 | Training loop performs real parameter updates |
+| NB-25 | Loss and gradients are finite |
+| NB-26 | Training and validation curves are generated |
+| NB-27 | Dummy, Logistic Regression and Random Forest baselines are included |
+| NB-28 | Models use identical sample partitions |
+| NB-29 | Classification metrics use correct inputs |
+| NB-30 | Model selection uses validation data |
+| NB-31 | Test set is protected from tuning |
+| NB-32 | Final evaluation is performed according to the declared protocol |
+| NB-33 | ML/DL comparison reports actual results |
+| NB-34 | CPU/CUDA claims are evidence-based |
+| NB-35 | CNN/RNN/LSTM/Transformer overview is included |
+| NB-36 | Student checkpoints are included |
+| NB-37 | Core material fits the training schedule |
+| NB-38 | Optional content is clearly separated |
+| NB-39 | Dataset and model limitations are documented |
+| NB-40 | No unsupported production claims are made |
+
+NB-08 requires execution on a CUDA-capable machine. NB-37 requires a timed rehearsal.
+
+## Dataset & Methodological Limitations
+
+- The dataset is educational and not verified production data from a logistics company.
+- Its license and redistribution permission are not verified.
+- Prediction-time availability of the selected features is an assumption.
+- The dataset and its test results were seen in the earlier ML training, so LAB01 comparisons
+  are educational benchmarks, not independent generalization evidence.
+- Dataset qualification statistics were computed on the **full file**, including rows that will
+  later belong to the test split. They qualify the data and must not guide feature, model or
+  threshold choices. The same applies to findings remembered from the earlier ML labs.
+- A single stratified split gives one estimate; differences between models may be within
+  sampling noise.
+- No temporal information is used, so performance on future shipments is not evaluated.
+- Observed categories and numeric ranges describe this file only.
+- Predicted probabilities are not checked for calibration in the core scope.
+- Fairness is not evaluated; excluding `Gender` does not prove that a model is fair.
+- Bitwise reproducibility across devices, platforms and library versions is not guaranteed.
+
+## Implementation Roadmap
+
+The notebook is developed **section by section**, never all at once. Each section has its own
+implementation and validation checkpoint before the next one starts.
+
+```text
+Section 00 — Environment & Dataset Readiness
+Section 01 — Deep Learning Introduction & ML vs DL
+Section 02 — Artificial Neurons & Perceptron
+Section 03 — Weights, Biases & Activation Functions
+Section 04 — Feedforward, MLP & Forward Propagation
+Section 05 — Loss, Gradient Descent & Backpropagation
+Section 06 — Building a Neural Network with PyTorch
+Section 07 — Model Evaluation & ML Baseline Comparison
+Section 08 — CNN, RNN, LSTM & Transformer Overview
+```
+
+### Open Decisions for Notebook Implementation
+
+These need an explicit decision before the section that depends on them. Several require
+configuration changes; the configuration validator rejects unknown keys, so adding a key to
+`settings.yaml` also requires updating `src/config_loader.py` and its tests.
+
+| Topic | Decision needed | Needed by |
+|---|---|---|
+| Expected dataset fingerprint | Where the expected SHA-256 is stored (configuration or notebook constant) | Section 00 |
+| Device resolution and seeding | Notebook cells or a small reusable module, with tests | Section 00 |
+| Split procedure | Exact splitting calls derived from the configured ratios; whether identity with the earlier labs will be verified or not claimed | Section 06 |
+| MLP state to keep | Final epoch, or best validation epoch with a stated criterion | Section 06 |
+| Training loss reporting | Running loss during the epoch or recomputed after it | Section 06 |
+| Baseline configuration | Baseline hyperparameters, `DummyClassifier` strategy, solver and iteration limits, and where they are configured | Section 07 |
+| Thread policy | How `runtime.num_threads` applies to PyTorch and Scikit-learn | Section 06 |
+| Selection protocol | Tie handling; whether a non-default threshold is selected and by which criterion; whether the final test report also shows the Dummy reference | Section 07 |
