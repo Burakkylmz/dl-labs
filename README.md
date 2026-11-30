@@ -248,3 +248,125 @@ any `.env` files are never mounted or copied into the image.
 | `torch.cuda.is_available()` is `False` in `dl-lab-cuda` | GPU not passed through. Run the `nvidia-smi` check above. |
 | Browser asks for a password or token | Use the tokenized URL from `docker compose logs`. |
 | `DataLoader` worker crashes with shared memory errors | Lower `num_workers` or batch size. |
+
+## Centralized Configuration
+
+`config/settings.yaml` is the single source of truth for project settings.
+Notebooks and modules read values from it instead of hard-coding them.
+It must never contain passwords, API keys or tokens.
+
+| Section | Scope |
+|---|---|
+| `project_name`, `random_seed`, `dataset_dir`, `lab_dir`, `log_level` | Global |
+| `runtime` | Device policy, determinism, dtype, CPU threads, DataLoader workers |
+| `data` | Dataset registry: logical name → project-relative file path |
+| `lab01` | LAB-specific target, split, model, training and evaluation settings |
+
+### Usage
+
+```python
+from src.config_loader import load_config, resolve_project_path
+
+config = load_config()
+
+dataset_path = resolve_project_path(config["data"]["ecommerce_shipping"])
+
+print(config["project_name"])
+print(config["runtime"]["device"])
+print(dataset_path)
+```
+
+`load_config()` reads, parses and validates the file, then returns a new dictionary on every
+call. It has no side effects: it does not import PyTorch, set seeds, configure logging, read
+datasets or create files.
+
+`resolve_project_path()` turns a project-relative path into an absolute one, for example
+`<project-root>/data/ecommerce_shipping/Train.csv` locally and
+`/app/data/ecommerce_shipping/Train.csv` in Docker. A resolved path does **not** mean the file
+exists; dataset integration and validation are handled in a later step.
+
+### Project Root and Notebook Imports
+
+`get_project_root()` derives the root from the location of `src/config_loader.py`, so it works
+from any working directory and does not depend on `.git` or `pyproject.toml` (which are not
+mounted into Docker containers).
+
+The project is not an installable package (`package = false`), so a notebook adds the project
+root to `sys.path` before importing from `src`. This snippet finds the root from any
+directory under the project, locally and in Docker:
+
+```python
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = next(
+    path for path in [Path.cwd(), *Path.cwd().parents]
+    if (path / "src" / "config_loader.py").is_file()
+)
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.config_loader import load_config, resolve_project_path
+```
+
+### Configuration Semantics
+
+- **Paths** are relative to the project root and use forward slashes. Absolute paths, Windows
+  drive or UNC paths, `..` segments and symlinks resolving outside the project are rejected.
+  Dataset paths must be files under `dataset_dir`.
+- **`random_seed: 42`** matches `ml-labs`. Loading the configuration never applies it; LAB code
+  seeds explicitly.
+- **`runtime.device`**:
+  - `auto` uses CUDA when available and otherwise falls back to CPU.
+  - `cpu` always uses CPU.
+  - `cuda` requires CUDA and must fail with a clear error rather than fall back silently.
+
+  This policy is independent of the Docker `DL_LABS_ACCELERATOR` variable, which only
+  describes the installed PyTorch build.
+- **`runtime.deterministic: false`** does not enforce deterministic algorithms. Even with a
+  fixed seed, results are not guaranteed to be bitwise identical between CPU and CUDA, or
+  across hardware and library versions.
+- **`runtime.num_workers: 0`** loads data in the main process, the most compatible setting for
+  Windows and JupyterLab.
+- **LAB01 model, training and evaluation values are provisional educational defaults**, not
+  tuned or validated hyperparameters. They will be re-evaluated with controlled experiments
+  during LAB01.
+- **`lab01.model`** defines hidden layers only. The input size is derived from the data
+  after preprocessing. The output layer emits a single logit. With `bce_with_logits`, the model
+  must **not** end with a Sigmoid layer; apply `torch.sigmoid` only to turn logits into
+  probabilities.
+- **`protect_test_set: true`** is a policy: the test set must not be used for model or
+  threshold selection. The flag alone does not block access; enforcement belongs to LAB code.
+
+### Validation
+
+Invalid configuration raises `ConfigurationError` naming the full key path, for example
+`Invalid configuration: lab01.training.batch_size must be a positive integer.` No silent
+defaults are applied. The loader:
+
+- uses `yaml.safe_load` semantics (no Python object construction) and rejects duplicate keys;
+- requires every key and rejects unknown keys (catches typos);
+- checks types strictly (`true`/`false` are not accepted as numbers; NaN and infinity are
+  rejected) and value ranges (split ratios must sum to 1 within a small tolerance).
+
+Write floats with a decimal point (`0.01`, `1.0e-2`): YAML 1.1 reads `1e-2` as a string.
+
+A new LAB adds its section to `settings.yaml` plus one validator function registered in
+`LAB_VALIDATORS` in `src/config_loader.py`.
+
+### Running Configuration Tests
+
+The tests need neither PyTorch, a GPU nor a dataset.
+
+```powershell
+# Local environment (already synchronized)
+uv run --no-sync python -m pytest tests/test_config.py -v
+```
+
+`tests/` is not part of the default Docker bind mounts. Mount it read-only for a one-off run:
+
+```powershell
+$repoRoot = (Get-Location).Path
+docker compose --profile cpu run --rm --no-deps -v "${repoRoot}/tests:/app/tests:ro" `
+  dl-lab-cpu python -m pytest -p no:cacheprovider /app/tests/test_config.py -v
+```

@@ -1,0 +1,104 @@
+# Central project configuration for dl-labs (single source of truth).
+# Loaded and validated by src/config_loader.py.
+#
+# Never store passwords, API keys or authentication tokens here.
+# All paths are relative to the project root and use forward slashes,
+# so the same file works on Windows, Linux and inside Docker (/app).
+
+# --- Global configuration ---------------------------------------------------
+
+project_name: dl-labs
+
+# Global starting seed, kept at 42 for consistency with ml-labs.
+# Loading this file never applies the seed; seeding happens explicitly in LAB code.
+random_seed: 42
+
+dataset_dir: data
+lab_dir: labs
+
+# One of: DEBUG, INFO, WARNING, ERROR, CRITICAL
+log_level: INFO
+
+# --- Runtime configuration --------------------------------------------------
+
+runtime:
+  # Device selection policy:
+  #   auto - use CUDA when available, otherwise fall back to CPU
+  #   cpu  - always use CPU, even when CUDA is available
+  #   cuda - require CUDA; fail with a clear error instead of silently using CPU
+  # Not the same as DL_LABS_ACCELERATOR in Docker, which only describes the
+  # installed PyTorch build (cpu or cuda wheels).
+  device: auto
+
+  # false: deterministic algorithms are not enforced by default.
+  # A fixed seed makes runs repeatable on the same software and hardware, but it
+  # does not guarantee bitwise-identical results between CPU and CUDA.
+  deterministic: false
+
+  # Only float32 is supported in the current scope (no mixed precision).
+  dtype: float32
+
+  # Conservative CPU thread count that keeps laptops responsive.
+  num_threads: 2
+
+  # DataLoader worker processes. 0 loads data in the main process, which is the
+  # most compatible choice for Windows and JupyterLab.
+  num_workers: 0
+
+# --- Dataset registry -------------------------------------------------------
+# Logical dataset name -> file path relative to the project root.
+# Paths must live under dataset_dir. Files do not need to exist when the
+# configuration is loaded; dataset integration is handled separately.
+
+data:
+  ecommerce_shipping: data/ecommerce_shipping/Train.csv
+
+# --- LAB01 ------------------------------------------------------------------
+# Model, training and evaluation values below are PROVISIONAL EDUCATIONAL
+# DEFAULTS. They are not tuned or experimentally validated and will be
+# re-evaluated with controlled experiments while LAB01 is developed.
+
+lab01:
+  # 1 = shipment did NOT reach on time (Late Delivery), the positive class.
+  target: Reached.on.Time_Y.N
+  positive_class: 1
+
+  split:
+    strategy: stratified
+    train_ratio: 0.70
+    validation_ratio: 0.15
+    test_ratio: 0.15
+
+  model:
+    # Hidden layer sizes of a small starting architecture. The input size is not
+    # configured: it is derived from the data after preprocessing.
+    hidden_layers: [16, 8]
+    activation: relu
+    # A single output unit producing one raw logit. Do not add a Sigmoid layer:
+    # bce_with_logits applies it internally. Apply sigmoid only when converting
+    # logits to probabilities at inference or evaluation time.
+    output_units: 1
+
+  training:
+    # Starting values sized for short training runs on a laptop CPU or GPU.
+    epochs: 20
+    batch_size: 64
+    # Write floats with a decimal point (0.01 or 1.0e-2): YAML 1.1 reads 1e-2 as a string.
+    learning_rate: 0.01
+    optimizer: sgd
+    loss_function: bce_with_logits
+
+  evaluation:
+    # Probability threshold for the positive class; select alternatives on validation data only.
+    decision_threshold: 0.5
+    primary_metric: roc_auc
+    metrics:
+      - accuracy
+      - precision
+      - recall
+      - f1
+      - roc_auc
+      - average_precision
+    # Policy flag: the test set must not be used for model or threshold selection.
+    # It does not block access by itself; enforcement is implemented in LAB code.
+    protect_test_set: true
