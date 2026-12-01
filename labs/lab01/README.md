@@ -15,8 +15,11 @@
 | Section 05 — Loss, Gradient Descent & Backpropagation | **Implemented** with NumPy, Matplotlib, PyTorch autograd and SGD on CPU and notebook assertions on synthetic data (see its [implementation status](#section-05--loss-gradient-descent--backpropagation)) |
 | Section 06 — Building a Neural Network with PyTorch | **Implemented.** Applied training validated on local CUDA, Docker CPU and Docker CUDA under a project-owner declaration; **blocked by default** by an authorization gate (see its [implementation status](#section-06--building-a-neural-network-with-pytorch)) |
 | Sections 07–08 | **Pending.** Not in the notebook yet |
-| Baselines, model evaluation, test evaluation | **Planned.** Not implemented, not executed |
-| Model results, training times, CPU/CUDA training comparisons | **Section 06 training and validation losses and single-run timings only.** No classification metrics, baseline comparison, test result or CPU/GPU benchmark exists |
+| Curriculum revision for Section 07 (2026-12-01) | **Documentation only** (see the [Curriculum Revision Log](#curriculum-revision-log)). The notebook still carries wording of the earlier plan ([known differences](#known-differences-outside-this-document)) |
+| Section 06 extension — fixed-state metric history | **PLANNED.** Not implemented, not executed |
+| Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PLANNED.** Not implemented, not executed |
+| Conventional ML baselines and experimental ML-versus-DL comparison | **Removed from scope** by the curriculum revision |
+| Model results, training times, CPU/CUDA training comparisons | **Section 06 training and validation losses and single-run timings only.** No classification metric, test result or CPU/GPU benchmark exists |
 
 Dataset facts in this document were observed during dataset qualification. Apart from the
 Section 06 training evidence, statements about model behavior are plans, not observations.
@@ -29,7 +32,7 @@ Section 06 training evidence, statements about model behavior are plans, not obs
 | Title | Deep Learning Fundamentals & Neural Networks |
 | Module | Introduction to Deep Learning |
 | Training Session | 13 |
-| Duration | 150 minutes (including a 10-minute break) |
+| Duration | 160 minutes (including a 10-minute break) |
 | Audience | Participants with prior Machine Learning knowledge |
 | Domain | Logistics & Supply Chain |
 | Business Problem | Shipment Delay Classification |
@@ -63,7 +66,7 @@ Code, comments, identifiers and technical terminology are in English.
 |---|---|---|---|
 | LO-01 | Explain the relationship between Artificial Intelligence, Machine Learning and Deep Learning | Core | 01 |
 | LO-02 | Distinguish conventional Machine Learning from Deep Learning | Core | 01 |
-| LO-03 | Explain when Deep Learning is useful and when simpler models may be preferable | Core | 01, 07 |
+| LO-03 | Explain when Deep Learning is useful and when simpler models may be preferable | Core | 01 |
 | LO-04 | Describe how artificial neurons relate to biological neurons and where the analogy ends | Awareness | 02 |
 | LO-05 | Describe the limitations of a single-layer perceptron | Core | 02 |
 | LO-06 | Explain why nonlinear activation functions are required | Core | 03 |
@@ -99,8 +102,11 @@ Code, comments, identifiers and technical terminology are in English.
 |---|---|---|---|
 | LO-22 | Explain how tabular data is prepared for neural network training without data leakage | Core | 06 |
 | LO-23 | Evaluate a neural network with classification metrics | Core | 07 |
-| LO-24 | Compare a neural network with conventional ML baselines under one protocol | Core | 07 |
+| LO-24 | Diagnose the learning behavior and generalization of a neural network from its loss and accuracy histories | Core | 07 |
 | LO-25 | Explain basic CPU and CUDA execution differences | Awareness | 00, 06 |
+
+The 2026-12-01 curriculum revision changed the meaning of LO-24 and removed Section 07 from
+LO-03 (see the [Curriculum Revision Log](#curriculum-revision-log)).
 
 ## Prerequisites
 
@@ -189,7 +195,10 @@ The file is not in this repository and is not downloaded automatically. Follow
 | Applied model training in the committed notebook | **BLOCKED** by default |
 
 The declaration covers only that validation. It does not authorize other users of this
-repository, corporate training or redistribution.
+repository, corporate training or redistribution. It must also not be assumed to cover later
+real-data work: before the next real-data run, in particular fresh training for the planned
+metric history extension and the protected test evaluation, its scope must be confirmed again
+(see [Open Decisions](#open-decisions-for-notebook-implementation)).
 
 **Training authorization gate:** the notebook defines `s06_training_authorized = False` in
 subsection 06.07. It exists only in memory and is deliberately **not** a `settings.yaml` key.
@@ -197,7 +206,8 @@ Setting it to `True` **verifies no license and grants no legal permission**; it 
 that the project owner states the use has been authorized. Do not enable it before that
 authorization is actually confirmed: the owner then sets it in memory after the authorization
 cell, and the notebook is never committed with `True`. The gate prevents unintended training;
-it is not a security boundary.
+it is not a security boundary. Training authorization does **not** authorize test evaluation,
+which needs its own [default-deny opt-in](#test-evaluation-opt-in) (planned).
 
 ## Target Semantics
 
@@ -259,29 +269,32 @@ from the shape of the preprocessed training matrix.
 | 05 | Loss, Gradient Descent & Backpropagation | 25 min |
 | — | Break | 10 min |
 | 06 | Building a Neural Network with PyTorch | 25 min |
-| 07 | Model Evaluation & ML Baseline Comparison | 15 min |
+| 07 | Neural Network Evaluation & Learning Diagnostics | 25 min |
 | 08 | CNN, RNN, LSTM & Transformer Overview | 10 min |
-| **Total** | | **150 min** |
+| **Total** | | **160 min** |
 
-- This is 140 minutes of instruction plus a 10-minute break.
+- This is 150 minutes of instruction plus a 10-minute break.
 - **Section 00 is a pre-session checkpoint.** Environment installation, Docker image builds and
-  dataset download are completed before the session and are not part of the 150 minutes.
+  dataset download are completed before the session and are not part of the 160 minutes.
 - Core implementation is an **instructor-guided notebook walkthrough** over prepared cells.
   Participants are not expected to write the whole training pipeline from scratch.
-- [Optional advanced sections](#optional-advanced-sections) and independent practice are
-  outside the schedule.
+- [Optional advanced sections](#optional-advanced-sections), independent practice and
+  subsection 07.08 (supporting independent-study material) are outside the schedule.
 
 > **Feasibility note:** the schedule is dense and has **not been timed in a live or rehearsal
-> delivery**. Sections 05, 06 and 07 carry the highest risk. Each section therefore separates
-> a core path from supporting material. If time runs short, supporting material is shown
-> briefly or moved to independent practice; mandatory topics are not dropped.
+> delivery**, including the revised Section 07. Sections 05, 06 and 07 carry the highest risk.
+> Each section therefore separates a core path from supporting material. If time runs short,
+> supporting material is shown briefly or moved to independent practice; mandatory topics are
+> not dropped.
 
 ## Notebook Section Architecture
 
 Notebook: [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb).
-It currently contains **Sections 00–06**; the contracts for Sections 07–08 are plans.
+It currently contains **Sections 00–06**; the contracts for Sections 07–08 and the
+[Section 06 metric history extension](#planned-extension-fixed-state-metric-history) are
+plans.
 
-Each section contract below defines the same items. Formulas are numbered M1–M8 in
+Each section contract below defines the same items. Formulas are numbered M1–M11 in
 [Mathematical Foundations](#mathematical-foundations). Visualizations are listed with their
 priority in the [Visualization Plan](#visualization-plan).
 
@@ -363,7 +376,8 @@ priority in the [Visualization Plan](#visualization-plan).
 - **Objective coverage:** the content addresses LO-01, LO-02 and LO-03. The core checkpoint
   directly exercises LO-03 and, through its justification, parts of LO-02; it does not directly
   exercise LO-01. Covering an objective is not evidence that participants have achieved it, and
-  no learner evidence has been collected. LO-03 is revisited in Section 07 (pending).
+  no learner evidence has been collected. Since the 2026-12-01 curriculum revision, LO-03 is
+  taught in this section only.
 - **Delivery validation:** the 10-minute duration has not been timed, and the rendering has not
   been visually checked in JupyterLab or on GitHub.
 - **Expected learning evidence:** a justified model-family choice for a given logistics case.
@@ -723,11 +737,18 @@ priority in the [Visualization Plan](#visualization-plan).
   - `READY` describes the moment it was set. Before later use, authorization and current state
     must be verified again (re-run the handoff cell). `fitted_preprocessor` is the same object,
     not a copy.
+  - The handoff has no separate candidate fingerprint field. The consumer-side verification
+    that Section 07 must perform is planned
+    ([Handoff Verification](#handoff-verification)).
 - **Data-state fingerprint:** `s06_data_state_fingerprint()` hashes the fitted preprocessing
   statistics, categories, feature names, raw partitions, matrices, tensors and targets. It must
   not change during a run, and the handoff compares it with the main run's value.
 - **Test set protection:** the test partition is split, audited for stratification,
   transformed and hashed. It is never given to the model. The status is `NOT_EVALUATED`.
+  This status describes Section 06 only. The 06.02 code cell assigns it again every time it
+  runs, so it is **not** the planned
+  [test evaluation lifecycle state](#test-evaluation-lifecycle) and cannot prevent a repeated
+  evaluation.
 
 #### Section 06 corrective implementations
 
@@ -767,6 +788,11 @@ not bit-identical.
   model it does not show whether this loss level is good. Training loss is accumulated while
   the model changes, which may explain a lower validation loss in earlier epochs; this was not
   tested.
+- **Measurement note (added by the 2026-12-01 curriculum revision; the recorded values are
+  unchanged):** in this table and in V14, training loss is the **online** loss, accumulated
+  while the parameters change within the epoch, and validation loss is measured on the fixed
+  end-of-epoch model. The difference between them, including the change of order between
+  epochs 17 and 18, must **not** be read as a generalization gap.
 - **Experiment:** at `0.02` both losses were lower than at `0.01` at every epoch. This is one
   run per setting on one split and seed: not model selection and not evidence that a larger
   learning rate is generally better. The candidate remains the `0.01` run, as declared before
@@ -846,7 +872,8 @@ evidence**.
 - Section 07 must re-verify the handoff before use; no consumer-side check exists yet.
 - Run All with the default flag still runs the split and the preprocessing fit on the dataset
   before it stops; the gate blocks training only.
-- One split, one seed and one machine. No classification metric or baseline exists yet.
+- One split, one seed and one machine. No classification metric exists yet, and the history
+  holds neither accuracy nor a fixed-state training loss.
 - Execution used `nbclient` in fresh kernels. JupyterLab and GitHub rendering were not checked,
   and the 25-minute duration has not been timed.
 - **Thread policy:** `runtime.num_threads` sets PyTorch intra-op threads through
@@ -855,25 +882,114 @@ evidence**.
   (awareness). LO-20's "run" part requires the learner to have their own authorization. No
   learner evidence has been collected.
 
-### Section 07 — Model Evaluation & ML Baseline Comparison
+#### Planned extension: fixed-state metric history
 
-- **Duration:** 15 minutes (instructor-guided).
-- **Learning objectives:** LO-03, LO-23, LO-24.
-- **Conceptual scope:** candidate models `DummyClassifier` (reference),
-  `LogisticRegression`, `RandomForestClassifier` and the PyTorch MLP; fair comparison; model and
-  threshold selection; protected test set. See
-  [Model Evaluation Strategy](#model-evaluation-strategy).
-- **Mathematical scope:** confusion matrix counts and metric definitions (prior ML knowledge).
-- **Planned implementation:** baselines and MLP evaluated on the same validation split with one
-  metric function; selection; one final test evaluation.
-- **Planned visualizations:** V15 confusion matrix, ROC curve and Precision–Recall curve; V16
-  model comparison table or chart with training time.
-- **Expected learning evidence:** a written conclusion that cites actual validation results and
-  their limitations.
-- **Student checkpoint:** explain what two chosen metrics say about the compared models, and why
-  an MLP may not outperform a Random Forest.
-- **Engineering considerations:** a better Deep Learning result is **not** an acceptance
-  criterion. Baselines may be trained in prepared cells to protect the time budget.
+**Status: PLANNED. Not implemented, not executed.** It is a minimum-scope extension of the
+existing training pipeline that Section 07 depends on. All Section 06 evidence above was
+produced **without** it and is not evidence for it. This includes the recorded losses,
+timings, repeatability results and the `DataLoader` and forward-pass counts.
+
+The existing `train_loss` keeps its **online** semantics: the sample-weighted loss accumulated
+during the epoch, each batch measured before its own update. `validation_loss` keeps its
+meaning. Each epoch history row gains four fields:
+
+| New field | Meaning |
+|---|---|
+| `train_eval_loss` | Sample-weighted loss of the training partition on the fixed end-of-epoch model |
+| `train_accuracy` | Accuracy of the training partition on the same fixed state. Although the name has no `eval`, it is **not** an online measurement |
+| `validation_accuracy` | Accuracy of the validation partition on the same fixed state, from the same forward pass as `validation_loss` |
+| `train_evaluation_duration_s` | Duration of the additional training-partition evaluation |
+
+Rules:
+
+- **Same fixed state:** training evaluation and validation evaluation use the parameters after
+  the last update of the epoch and before the first update of the next one.
+- Both use `model.eval()` and `torch.inference_mode()`.
+- The training evaluation `DataLoader` is **separate** from the shuffled training loader.
+- Evaluation must not advance the training sampler, and must not change the model, gradients,
+  optimizer state or training sample order.
+- **Loss:** sample-weighted, `sum(batch_mean_loss × batch_size) / number_of_samples`.
+- **Accuracy:** correct predictions counted **per sample**, divided by the number of samples
+  ([M9](#mathematical-foundations)). Batch accuracies are never averaged without weighting by
+  sample count.
+- **Predictions:** positive when `probability >= threshold`, with the threshold read from
+  `lab01.evaluation.decision_threshold`, never hardcoded.
+- **Timing:** training evaluation is timed separately and is not part of model fitting time.
+  Because validation also counts correct predictions, new validation durations and total run
+  times are not directly comparable with the recorded ones.
+- **History is regenerated through fresh training.** Historical accuracy is never derived from
+  the final model, which represents the last epoch only.
+- **Unchanged:** the final-epoch candidate rule (no best-epoch selection, no early stopping),
+  the single learning-rate experiment, the authorization gate and test set protection. The new
+  values are diagnostics. The test partition is not evaluated.
+
+**Why two training losses?** The online loss summarizes batches that were measured while the
+parameters kept changing. The fixed-state loss measures every training sample with the same
+parameters that are used for validation, so only the fixed-state pair is suitable for reading
+a train–validation gap. This architecture has no Dropout or BatchNorm, so in this lab the
+difference does not come from training versus evaluation mode but from the parameters changing
+during the epoch.
+
+**Planned verification:**
+
+- **Non-interference:** in the same environment and session, run the pipeline with and without
+  the extension under the same configuration. The per-epoch training sample order must be
+  identical. `train_loss`, `validation_loss` and final parameters must agree within a
+  tolerance declared **before** the runs. Previously recorded values are not the reference.
+- Evaluation leaves the training sampler's generator state, the parameters, the gradients and
+  the optimizer state unchanged.
+- Loss and accuracy values are checked against an independent computation.
+- Data loader usage and the absence of test inference are established again with new
+  evidence.
+
+### Section 07 — Neural Network Evaluation & Learning Diagnostics
+
+**Status: PLANNED. Not implemented, not executed.**
+
+- **Duration:** 25 minutes (instructor-guided). Subsection 07.08 is supporting
+  independent-study material outside these 25 minutes.
+- **Purpose:** teach neural network learning behavior, predictive performance and
+  generalization. No conventional ML estimator is trained, and no models are compared or
+  selected.
+- **Learning objectives:** LO-23, LO-24.
+- **Prerequisites:** the [metric history extension](#planned-extension-fixed-state-metric-history)
+  and a fresh, authorized Section 06 run in the same kernel.
+
+| Subsection | Topic | Duration | Evidence used |
+|---|---|---:|---|
+| 07.01 | Training & Validation History | 2 min | Training and validation history |
+| 07.02 | Accuracy & Loss Learning Curves | 3 min | Training and validation history |
+| 07.03 | Generalization, Overfitting & Underfitting | 3 min | History and conceptual figures |
+| 07.04 | Logits, Probabilities & Decision Threshold | 2 min | Validation |
+| 07.05 | Classification Metrics | 3 min | Validation |
+| 07.06 | Confusion Matrix & Error Analysis | 3 min | Validation |
+| 07.07 | ROC & Precision–Recall Curves | 3 min | Validation |
+| 07.08 | Probability Calibration & Reliability Diagram | Supporting | Validation |
+| 07.09 | Protected Test Set — Final Evaluation | 4 min | One test prediction result |
+| 07.10 | Model Acceptance & Student Checkpoint | 2 min | Recorded results |
+| **Core total** | | **25 min** | |
+
+- **Required order:** [handoff verification](#handoff-verification) → validation diagnostics →
+  frozen candidate and declared protocol → [test opt-in](#test-evaluation-opt-in) → one test
+  inference → all final test metrics from that one prediction result. Validation diagnostics
+  are complete **before** test predictions are accessed.
+- **Conceptual scope:** online versus fixed-state measurements; healthy learning, potential
+  underfitting, potential overfitting and optimization instability; logits, probabilities and
+  the decision threshold; classification and ranking metrics; error types and their business
+  meaning; probability calibration (supporting); protected test evaluation. Policies are
+  defined in [Model Evaluation Strategy](#model-evaluation-strategy).
+- **Mathematical scope:** M5 and M9–M11.
+- **Planned visualizations:** V16 fixed-state loss and accuracy curves; V14 (reused) as the
+  online loss diagnostic; V18 conceptual learning patterns; V15 confusion matrix, ROC curve and
+  Precision–Recall curve; V19 reliability diagram (supporting).
+- **Expected learning evidence:** a written conclusion that cites actual validation and final
+  test results and their limitations.
+- **Student checkpoint:** diagnose the learning behavior from the recorded histories, citing
+  the fixed-state curves; explain one business consequence each of a False Positive and a False
+  Negative using the confusion matrix; and state one limitation of the evidence.
+- **Engineering considerations:** no performance threshold is an acceptance criterion. A
+  curve pattern is a possible diagnosis, not proof; one run on one split and seed limits every
+  conclusion.
 
 ### Section 08 — CNN, RNN, LSTM & Transformer Overview
 
@@ -1001,6 +1117,59 @@ $$
 The simple form `p − y` results from combining Binary Cross-Entropy **with** the sigmoid: the
 factor `p(1 − p)` cancels. It is not a general derivative for every loss and activation.
 
+M9–M11 belong to the planned Section 06 extension and Section 07. None of them is implemented
+in the notebook yet.
+
+**M9 — Sample-weighted loss and accuracy** of a partition with `N` samples, evaluated in
+batches `k` of size `n_k` with batch mean loss `L_k`, on one fixed model state:
+
+$$
+L = \frac{1}{N}\sum_{k} n_k L_k, \qquad
+\mathrm{Accuracy} = \frac{1}{N}\sum_{i=1}^{N} \mathbb{1}\left[\hat{y}_i = y_i\right], \qquad
+\hat{y}_i = \mathbb{1}\left[\sigma(z_i) \ge \tau\right]
+$$
+
+`τ` is the configured decision threshold.
+
+**M10 — Threshold-based metrics** from the confusion matrix counts TP, FP, TN and FN, with
+positive class `1`:
+
+$$
+\mathrm{Accuracy} = \frac{TP+TN}{N}, \qquad
+\mathrm{Precision} = \frac{TP}{TP+FP}, \qquad
+\mathrm{Recall} = \frac{TP}{TP+FN}
+$$
+
+$$
+F_1 = \frac{2\,TP}{2\,TP+FP+FN}, \qquad
+\mathrm{Specificity} = \frac{TN}{TN+FP}, \qquad
+\mathrm{Balanced\ Accuracy} = \frac{\mathrm{Recall}+\mathrm{Specificity}}{2}
+$$
+
+$$
+\mathrm{MCC} = \frac{TP \cdot TN - FP \cdot FN}
+{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}
+$$
+
+A metric whose denominator is zero is **undefined**.
+
+**M11 — Score-based metrics.** For Average Precision, `P_n` and `R_n` are the precision and
+recall at the `n`-th distinct score threshold, in decreasing order of the threshold, with
+`R_0 = 0`:
+
+$$
+AP = \sum_{n} (R_n - R_{n-1})\,P_n, \qquad
+\mathrm{Brier} = \frac{1}{N}\sum_{i=1}^{N} (p_i - y_i)^2
+$$
+
+ROC-AUC is the area under the curve of true positive rate against false positive rate. It
+equals the probability that a randomly chosen positive sample gets a higher score than a
+randomly chosen negative sample, counting ties as one half.
+
+Average Precision is a **step-wise** sum. It is not the same as a **trapezoidal PR-AUC**,
+which interpolates linearly between Precision–Recall points; that interpolation can be too
+optimistic. The lab reports Average Precision and names it as such.
+
 ## End-to-End Methodology
 
 ```text
@@ -1020,25 +1189,33 @@ Training-Only Preprocessing Fit
         |
 Validation/Test Transformation
         |
-        +-------------------------------+
-        |                               |
-Conventional ML Baselines       Tensor Conversion & DataLoader
-        |                               |
-        |                       PyTorch MLP Training
-        |                               |
-        +---------------+---------------+
-                        |
-              Validation Evaluation
-                        |
-                 Model Selection
-                        |
-        Final Held-Out Test Evaluation
-                        |
-             Engineering Conclusions
+Tensor Conversion & DataLoader (training and validation)
+        |
+PyTorch MLP Training
+  per epoch: online training loss and validation loss
+  per epoch [planned]: fixed-state training/validation loss and accuracy
+        |
+Final-Epoch Candidate & In-Memory Handoff
+        |
+Handoff Verification [planned]
+        |
+Validation Diagnostics [planned]
+  learning curves, generalization, metrics, errors
+        |
+Frozen Candidate & Declared Evaluation Protocol [planned]
+        |
+Test Evaluation Opt-in, default deny [planned]
+        |
+One Test Inference [planned]
+        |
+Final Test Metrics from One Prediction Result [planned]
+        |
+Model Acceptance & Engineering Conclusions [planned]
 ```
 
-Tensor conversion and `DataLoader` creation belong only to the PyTorch branch. Scikit-learn
-baselines receive arrays or DataFrames.
+Scikit-learn is used for splitting and preprocessing; no conventional ML predictive model is
+fitted. Section 06 builds tensors and `DataLoader` instances for the training and validation
+partitions only. Test data reaches the model only in the planned final evaluation.
 
 ```yaml
 split:
@@ -1054,7 +1231,7 @@ The random seed is `42`. Ratios and seed are read from the configuration. Requir
 - split sizes match the ratios (up to rounding);
 - both classes are represented in every split, in similar proportions;
 - the same inputs reproduce the same split;
-- all models share this one split.
+- every training and evaluation step uses this one split.
 
 **Relation to the earlier ML labs:** equal seed and ratios do **not** prove an identical split.
 That claim would also require verifying the split procedure, the source row order and the
@@ -1171,58 +1348,219 @@ performance conclusion is drawn from a single measurement.
 
 ## Model Evaluation Strategy
 
-| Candidate | Role |
+**Status: PLANNED.** Nothing in this section is implemented or executed. It defines how
+[Section 07](#section-07--neural-network-evaluation--learning-diagnostics) evaluates one
+neural network. No conventional ML estimator is trained, no experimental ML-versus-DL
+comparison is made and no model is selected among candidates. The conceptual comparison of
+conventional ML and Deep Learning stays in Section 01, and Machine Learning knowledge remains
+a [prerequisite](#prerequisites).
+
+### Candidate Policy
+
+The evaluated candidate is the one defined in Section 06: the **final epoch** of the main run
+with the **configured learning rate**. There is no early stopping and no best-epoch selection,
+and the controlled learning-rate experiment never replaces it.
+
+### Learning Diagnostics
+
+| Curve | Measurement | Use |
+|---|---|---|
+| Training and validation loss (V16) | Both on the same fixed end-of-epoch model | Learning behavior and generalization |
+| Training and validation accuracy (V16) | Both on the same fixed end-of-epoch model | Learning behavior and generalization |
+| Online training loss (V14) | Accumulated during the epoch while parameters change | **Optimization diagnostic only** |
+
+The online loss and the fixed-state losses are different measurements
+([why](#planned-extension-fixed-state-metric-history)) and are always labeled as such.
+
+Conceptual illustrations (V18) show healthy learning, potential underfitting, potential
+overfitting and optimization instability. They are labeled *Conceptual*, are kept clearly
+separate from result figures and carry **no metric values**. Actual-result figures are drawn
+only from executed history. A pattern is a *potential* diagnosis: one run on one split and
+seed does not prove it.
+
+### Metrics
+
+The positive class is `1 — Late Delivery`. Because it is also the majority, a trivial
+prediction can look strong on some threshold-based metrics; always read results next to the
+[analytical references](#analytical-reference-values).
+
+| Group | Metric | Computed from |
+|---|---|---|
+| Core | Binary Cross-Entropy | Raw logits, the same loss definition as in training (M5) |
+| Core | Accuracy, Precision, Recall, F1-Score | Class predictions at the configured threshold |
+| Core | ROC-AUC (**primary classification metric**) | Continuous scores, never hard predictions |
+| Core | Average Precision | Continuous scores, never hard predictions |
+| Supporting | Specificity, Balanced Accuracy | Class predictions at the configured threshold |
+| Supporting | Brier Score | Probabilities |
+| Optional | Matthews Correlation Coefficient | Class predictions at the configured threshold |
+
+- The confusion matrix is built from class predictions at the configured threshold.
+- Average Precision is not trapezoidal PR-AUC ([M11](#mathematical-foundations)).
+- **Undefined values** are reported as undefined, with the reason, and are never silently
+  replaced by 0 or 1. For example, Precision is undefined when nothing is predicted positive,
+  and ROC-AUC needs both classes.
+- `lab01.evaluation.metrics` lists `accuracy`, `precision`, `recall`, `f1`, `roc_auc` and
+  `average_precision`, and `primary_metric` is `roc_auc`. Binary Cross-Entropy follows
+  `lab01.training.loss_function`. Supporting and optional metrics are defined by this contract
+  and are not configuration keys; adding them as keys would require changes to the
+  configuration loader and its tests.
+
+**Timing:** preprocessing, model fitting, validation, training evaluation and evaluation are
+reported with separate boundaries. Single-run times are indicative, not benchmarks.
+
+### Analytical Reference Values
+
+References give the metrics a scale. They are **arithmetic**: no estimator is constructed or
+fitted. Let `π_train` be the positive class prevalence of the **training** partition and
+`π_eval` that of the partition being evaluated.
+
+| Reference | Definition |
 |---|---|
-| `DummyClassifier` | Simple reference baseline |
-| `LogisticRegression` | Linear baseline |
-| `RandomForestClassifier` | Nonlinear tree-ensemble baseline |
-| PyTorch MLP | Deep Learning candidate |
+| Class prevalence | `π_eval`, reported for the evaluated partition |
+| Majority-class accuracy | The majority class is determined from the **training partition only**. Its accuracy as a constant prediction is computed on the evaluated partition |
+| Constant-prevalence BCE | The constant probability is `π_train`, determined from the **training partition only**. Its Binary Cross-Entropy on the evaluated partition is `−[π_eval·ln(π_train) + (1 − π_eval)·ln(1 − π_train)]` |
+| Constant-score Average Precision | For an evaluated partition that contains **both classes**, the Average Precision of a constant score equals `π_eval` |
+| ROC-AUC random-ranking reference | 0.5 |
 
-| Metric | Computed from |
+- The constant-score Average Precision is **not** the expected Average Precision of a random
+  ranking. On a finite sample that expectation is not exactly `π_eval`; it approaches it as
+  the sample grows.
+- Prevalence values come from the partitions of the current run, not from the full-file
+  statistics of dataset qualification.
+- References for the test partition are reported together with the final test results.
+- References are not acceptance thresholds.
+
+### Decision Threshold Policy
+
+- The current configured default of `lab01.evaluation.decision_threshold` is `0.5`.
+- The implementation **reads the configured value** and must not hardcode `0.5`. All
+  thresholded results (history accuracy, validation diagnostics and the final evaluation) use
+  it with the `probability >= threshold` convention.
+- The final evaluation uses the configured threshold that was **declared before the
+  results**.
+- Threshold analysis on **validation** predictions is allowed for instruction, for example to
+  show the Precision–Recall trade-off. No threshold is optimized or selected, and the
+  configured value is not changed in response to the analysis or to any result.
+- There is no threshold analysis on test predictions and no test-driven decision.
+
+### Error Analysis & Calibration
+
+- **Confusion matrix** with business interpretation. A **False Positive** predicts late for a
+  shipment that arrives on time; it could cause unnecessary customer notification or
+  prioritization effort. A **False Negative** predicts on time for a shipment that arrives
+  late; it could cause a missed warning or missed exception handling. The business costs are
+  assumptions for discussion; the dataset does not measure them.
+- **ROC** and **Precision–Recall** curves show ranking behavior across thresholds.
+- **Supporting calibration material:** a reliability diagram (V19) and the Brier Score. Its
+  binning policy is decided **before** implementation and before results are seen. The Brier
+  Score reflects calibration together with the ability to separate the classes, so it is not a
+  calibration measure on its own.
+- **No calibration fitting and no probability recalibration.** Probabilities are not claimed
+  to be calibrated without evidence, and a diagram on one split is limited evidence.
+
+### Handoff Verification
+
+Before Section 07 consumes the Section 06 handoff, it verifies the following at the time of
+use. A `READY` string alone is not sufficient. If any check fails, nothing is evaluated.
+
+| Check | Requirement |
 |---|---|
-| Accuracy, Precision, Recall, F1-Score | Class predictions after applying the probability threshold |
-| ROC-AUC (**primary ranking metric**), Average Precision | **Continuous scores** (probabilities or decision scores), never hard predictions |
-| Confusion Matrix | Thresholded class predictions |
+| Authorization | The current training authorization is verified by the Section 06 gate |
+| Dataset identity | The dataset fingerprint matches the configured expected value and the handoff, and the configuration matches the handoff snapshot |
+| Split fingerprints | They match the main run of the same kernel |
+| Preprocessing state | The current data-state fingerprints equal those of the main run |
+| Candidate fingerprint | The fingerprints of the handed-off model state and of the candidate model equal the main run's final fingerprint |
+| Metric history | One row per configured epoch, in order; required fields present and finite; accuracy values within `[0, 1]` and consistent with an integer number of correct samples |
+| Last history row | Its fixed-state values are reproduced from the frozen candidate on training and validation data, within a declared tolerance |
 
-The positive class is `1 — Late Delivery`. Because it is also the majority, a trivial predictor
-can look strong on some threshold-based metrics; always read them next to the Dummy reference.
-A non-informative ranking has ROC-AUC 0.5, and its Average Precision is close to the positive
-class prevalence.
+Only the last row can be reproduced from the candidate. This is a consistency check; earlier
+history values are never derived from the final model.
 
-### Fair Comparison
+### Protected Test Set Policy
 
-Same raw dataset, approved features, target semantics, train-validation-test partitions,
-evaluation protocol, metric definitions and comparable preprocessing information; **no tuning
-on the test set**. Any model-specific preprocessing must be justified (for example, trees do
-not require scaling, although sharing the scaled matrix is acceptable and simpler).
+Validation diagnostics are completed first. Then the candidate is frozen and the protocol is
+declared: the threshold, the metrics, the references and the figures to be produced from the
+test prediction result. The frozen candidate is evaluated on the protected test partition
+**once per declared evaluation protocol**, and declaring a different protocol does not grant
+another evaluation ([protection](#repeated-evaluation-protection)).
 
-**Timing policy:** preprocessing time and model training time are measured and reported
-**separately**. Shared preprocessing is reported once. For each model, the timed boundary is
-model fitting only; the device is stated, and any comparison between models names whether all
-ran on CPU. Single-run times are indicative, not benchmarks.
+**All final test metrics are calculated from the same prediction result.** Test results never
+change the model, threshold, features or training settings. `protect_test_set: true` records
+this policy; it does not technically block access, so the notebook must enforce it.
 
-**Baseline hyperparameters:** `settings.yaml` currently defines none, so this document states
-no values. See the [Implementation Roadmap](#implementation-roadmap).
+#### Test Evaluation Opt-in
 
-### Selection and Test Policy
+A separate test evaluation opt-in is **mandatory**.
 
-1. All comparisons are made on the **validation** split.
-2. The final model is the candidate with the best validation value of the primary metric,
-   under rules (including tie handling and the model state to keep) declared **before**
-   results are seen. The Dummy model is a reference, not a selection candidate.
-3. The decision threshold starts at 0.5. Any alternative is chosen on validation data only.
-4. Only after model and threshold are final is the **held-out test set** used, to evaluate the
-   selected configuration. Nothing is changed afterwards in response to the result.
+- The policy is **default deny**: without an explicit opt-in, no test inference happens.
+- Training authorization does **not** automatically authorize test evaluation.
+- **Run All must not automatically evaluate the test set**, also when training has been
+  authorized.
+- The exact mechanism is decided during the Section 07 implementation.
+- Like the training gate, the opt-in verifies no license and grants no legal permission;
+  [Dataset Governance](#dataset-governance) still applies.
 
-`protect_test_set: true` records this policy; it does not technically block access, so the
-notebook must enforce it.
+Test inference may start only when handoff verification has passed, validation diagnostics are
+complete, the candidate and protocol are frozen, the opt-in has been given and the lifecycle
+state is `NOT_EVALUATED`. If one of these is missing, no inference happens and the state does
+not change.
 
-### Conventional ML vs Deep Learning
+#### Test Evaluation Lifecycle
 
-Comparing the MLP with conventional baselines is a central goal of the lab. The MLP is **not**
-required to win. The conclusion must report actual results and weigh predictive performance,
-training cost, complexity and interpretability. Because this dataset was used in the earlier ML
-training, the comparison is **not** independent evidence of production generalization.
+| State | Meaning | May new test inference start? |
+|---|---|---|
+| `NOT_EVALUATED` | No test inference has started | Only when all conditions above hold |
+| `IN_PROGRESS` | Set **before** the first test forward pass | No |
+| `COMPLETED` | A complete and validated prediction result for the whole test partition is stored | No |
+| `FAILED` | The execution failed or was interrupted after `IN_PROGRESS` | No |
+
+- The only transitions are `NOT_EVALUATED` → `IN_PROGRESS` → `COMPLETED` or `FAILED`.
+- A **failed or partial execution does not automatically create a new evaluation right**. A
+  state left at `IN_PROGRESS` also permits no new inference.
+- This contract defines no reset. If the project owner ever decides to repeat an evaluation,
+  that is a deviation from the protocol and is reported with the results.
+- A prediction result is *complete and validated* when it holds one finite logit for every
+  test sample, in partition order. It is kept in memory; no prediction file is written to the
+  repository.
+- Computing several metrics or drawing figures from the stored result is **not** new test
+  inference. If a metric or figure step fails after `COMPLETED`, it is repeated on the stored
+  result.
+
+#### Repeated-Evaluation Protection
+
+- A **protocol fingerprint alone is not the protection.** A record of the candidate
+  fingerprint, split fingerprints, threshold and metric list documents what was evaluated; it
+  is an audit record, not a permission key.
+- The lifecycle state protects the **test data**. Changing the candidate, the threshold or
+  the metric list, and thereby producing a new protocol fingerprint, does **not** allow another
+  evaluation of the same protected test partition. Splitting the same dataset again does not
+  make previously evaluated rows unseen and does not allow another evaluation either.
+- **Rerunning Section 06 does not reset** the Section 07 lifecycle state; neither does handoff
+  invalidation or rerunning Section 07 cells. The state is initialized only if it does not
+  exist. The Section 06 field `test_evaluation_status` is not this state.
+- A stored result belongs to the candidate recorded with it. After Section 06 is rerun, it
+  must not be presented as a result of the new candidate.
+
+#### Limitations & Methodological Isolation
+
+- The lifecycle state lives in **kernel memory**. A kernel restart, another kernel or a copy
+  of the notebook starts without it. The notebook therefore **cannot enforce a single
+  evaluation across kernels**. A person with kernel access can also reassign the state; this
+  is not a security boundary.
+- Protection against test-driven decisions therefore rests on **methodological isolation**, a
+  procedural rule: the candidate and protocol are fixed before test results are seen, and no
+  test result, from any kernel, feeds back into a decision. A repeated evaluation in a new
+  kernel is reported as a repetition and provides no new independent evidence.
+- The dataset and its test results were seen in the earlier ML training. The final test
+  evaluation is therefore not independent evidence of production generalization.
+
+### Model Acceptance
+
+Subsection 07.10 is an **engineering acceptance** of the evaluation: the handoff was verified,
+the order and test protocol were followed, all test metrics come from the stored result, and
+the conclusions cite actual results with their limitations. No arbitrary performance
+threshold is established. Acceptance is not production approval and changes no dataset
+authorization.
 
 ## Visualization Plan
 
@@ -1230,8 +1568,9 @@ training, the comparison is **not** independent evidence of production generaliz
 figures of synthetic data, mathematical functions or conceptual schematics); V09 is also reused
 in Section 06 with the shapes of the applied model, and V13 shows executed shapes. **V14 is
 implemented** and was generated from the executed loss history during the 2026-12-01 validation;
-like all outputs, the figure is not committed.
-**V15–V17 are planned** and do not exist yet. *Conceptual* figures are illustrations and must be
+like all outputs, the figure is not committed. Its training curve is the **online** training
+loss; the current figure labels do not say so.
+**V15–V19 are planned** and do not exist yet. *Conceptual* figures are illustrations and must be
 labeled as such. *Result* figures may be created only from real executed results.
 **Core** figures are shown during the session; **Supporting** figures may be shown briefly or
 left for independent study.
@@ -1251,17 +1590,22 @@ left for independent study.
 | V11 | Gradient Descent Trajectory and Learning Rate Effect | Parameter updates | Conceptual (synthetic) | Core | 05 |
 | V12 | Backpropagation Graph | Gradient flow through layers | Conceptual | Core | 05 |
 | V13 | Preprocessing, Training Workflow and Device Placement | Pipeline orientation | Conceptual | Supporting | 06 |
-| V14 | Training/Validation Loss Curves | Learning behavior | Result | Core | 06 |
+| V14 | Training/Validation Loss Curves (online training loss) | Optimization diagnostic | Result | Core | 06, 07 (reused) |
 | V15 | Confusion Matrix, ROC Curve, Precision–Recall Curve | Errors, ranking quality, positive class performance | Result | Core | 07 |
-| V16 | Model Comparison Table or Chart, with training time | Comparative evaluation | Result | Core | 07 |
+| V16 | Fixed End-of-Epoch Loss and Accuracy Learning Curves, training and validation | Learning behavior and generalization | Result | Core | 07 |
 | V17 | Architecture Comparison (CNN, RNN, LSTM, Transformer sketches) | Architecture awareness | Conceptual | Core | 08 |
+| V18 | Learning-Behavior Patterns: healthy learning, potential underfitting, potential overfitting, optimization instability; no metric values | Curve diagnosis | Conceptual | Core | 07 |
+| V19 | Reliability Diagram | Probability calibration | Result | Supporting | 07 |
+
+V15 is planned for validation predictions. Whether it is also drawn from the stored test
+prediction result is part of the protocol declared before test inference.
 
 ## Student Exercises & Checkpoints
 
 The **core checkpoints** are the one *Student checkpoint* in each section contract. They fit
 inside the section durations. The exercise bank below supports them: items marked **Core** are
 what the checkpoints draw on; **Practice** items are optional independent work outside the
-150 minutes. No student guide is included at this stage. The only solution material is the
+160 minutes. No student guide is included at this stage. The only solution material is the
 expected reasoning that follows the Section 01–06 checkpoints in the notebook.
 
 | Category | Exercise | Section | Scope |
@@ -1282,15 +1626,17 @@ expected reasoning that follows the Section 01–06 checkpoints in the notebook.
 | Practical | Change the learning rate in a controlled example | 06 | Core |
 | Practical | Inspect training and validation curves | 06 | Practice |
 | Practical | Compare model evaluation metrics | 07 | Core |
+| Conceptual | Explain how online training loss differs from fixed-state loss | 07 | Practice |
 | Engineering | Identify a preprocessing leakage scenario | 06 | Practice |
 | Engineering | Explain why the target cannot be a feature | 06 | Practice |
 | Engineering | Interpret CPU/GPU timing differences | Advanced E | Practice |
-| Engineering | Explain why an MLP may not outperform a Random Forest | 07 | Core |
+| Engineering | Diagnose a learning-curve pattern from loss and accuracy histories | 07 | Core |
+| Engineering | Explain the business consequences of a False Positive and a False Negative | 07 | Core |
 | Engineering | Select a suitable architecture for a logistics problem | 08 | Core |
 
 ## Optional Advanced Sections
 
-These are **outside the 150-minute schedule**. They are an extension plan under instructor
+These are **outside the 160-minute schedule**. They are an extension plan under instructor
 control; there is no commitment that all of them will be implemented.
 
 ### Advanced A — XOR & Nonlinear Decision Boundaries
@@ -1396,8 +1742,9 @@ After LAB01, participants can:
 - read and explain a basic PyTorch training loop;
 - run a simple MLP;
 - apply leakage prevention when preprocessing tabular data;
-- interpret classification metrics;
-- compare Deep Learning with conventional ML models;
+- interpret classification metrics and classification errors;
+- diagnose the learning behavior and generalization of a neural network;
+- explain conceptually how Deep Learning differs from conventional ML;
 - explain the CPU and CUDA device policy;
 - explain the basic differences between CNN, RNN, LSTM and Transformer architectures.
 
@@ -1409,6 +1756,10 @@ These are implementation gates for the **complete** notebook. None has received 
 evaluation, because Sections 07–08 do not exist yet.
 
 **Status of every criterion: PLANNED — Pending Notebook Implementation and Validation**
+
+The 2026-12-01 curriculum revision changed the meaning of the criteria marked *(revised)* and
+added those marked *(new)* (see the [Curriculum Revision Log](#curriculum-revision-log)). No
+evidence exists for any of them.
 
 **Partial evidence from Section 00** (not a pass; each criterion must be re-evaluated on the
 complete notebook):
@@ -1446,7 +1797,9 @@ dimension), **NB-20** (tensor dtype and shape contracts), **NB-21** (native PyTo
 parameter updates), **NB-25** (finite loss and gradients) and **NB-26** (loss curves). **NB-31**
 has partial evidence (no test inference through Section 06), and **NB-34** only covers device
 placement, forward agreement and single-run timings; no speedup claim is made. NB-27–NB-30,
-NB-32 and NB-33 are not started. None of this is a final evaluation.
+NB-32, NB-33 and NB-41–NB-47 are not started. The NB-26 evidence covers the loss curves of the
+pipeline without the metric history extension and is not evidence for NB-43. None of this is a
+final evaluation.
 
 | ID | Future Notebook Acceptance Criteria |
 |---|---|
@@ -1476,13 +1829,13 @@ NB-32 and NB-33 are not started. None of this is a final evaluation.
 | NB-24 | Training loop performs real parameter updates |
 | NB-25 | Loss and gradients are finite |
 | NB-26 | Training and validation curves are generated |
-| NB-27 | Dummy, Logistic Regression and Random Forest baselines are included |
-| NB-28 | Models use identical sample partitions |
+| NB-27 | *(revised)* No conventional ML estimator is trained; only labeled analytical reference values are used |
+| NB-28 | *(revised)* All evaluation uses the partitions of the same Section 06 run, verified by split fingerprints |
 | NB-29 | Classification metrics use correct inputs |
-| NB-30 | Model selection uses validation data |
+| NB-30 | *(revised)* Validation diagnostics are completed before test predictions are accessed, with the candidate, threshold and settings fixed before test evaluation |
 | NB-31 | Test set is protected from tuning |
 | NB-32 | Final evaluation is performed according to the declared protocol |
-| NB-33 | ML/DL comparison reports actual results |
+| NB-33 | *(revised)* Generalization and error-analysis conclusions cite actual results and their limitations |
 | NB-34 | CPU/CUDA claims are evidence-based |
 | NB-35 | CNN/RNN/LSTM/Transformer overview is included |
 | NB-36 | Student checkpoints are included |
@@ -1490,6 +1843,13 @@ NB-32 and NB-33 are not started. None of this is a final evaluation.
 | NB-38 | Optional content is clearly separated |
 | NB-39 | Dataset and model limitations are documented |
 | NB-40 | No unsupported production claims are made |
+| NB-41 | *(new)* The epoch history records `train_eval_loss`, `train_accuracy` and `validation_accuracy` on the same fixed end-of-epoch state, with sample-weighted loss, per-sample correct counts and the configured threshold rule |
+| NB-42 | *(new)* Training evaluation uses a separate loader; changes neither the model, gradients, optimizer, training sampler nor training sample order; and is timed separately |
+| NB-43 | *(new)* Actual learning curves come from freshly trained history; online training loss is identified separately and conceptual illustrations are separated from results |
+| NB-44 | *(new)* Before Section 07 consumes the handoff, authorization, dataset identity, split fingerprints, preprocessing state, candidate fingerprint and metric history are verified |
+| NB-45 | *(new)* Test evaluation requires its own default-deny opt-in and never starts from Run All alone; the lifecycle state refuses repeated or retried inference in a kernel; all final test metrics come from one prediction result; limitations are documented |
+| NB-46 | *(new)* The final evaluation uses the configured threshold declared before results; the value is not hardcoded, and no threshold is optimized or selected |
+| NB-47 | *(new)* No calibration fitting or recalibration is performed, and no calibrated-probability claim is made without evidence |
 
 NB-08 requires execution on a CUDA-capable machine. NB-37 requires a timed rehearsal.
 
@@ -1498,16 +1858,21 @@ NB-08 requires execution on a CUDA-capable machine. NB-37 requires a timed rehea
 - The dataset is educational and not verified production data from a logistics company.
 - Its license and redistribution permission are not verified.
 - Prediction-time availability of the selected features is an assumption.
-- The dataset and its test results were seen in the earlier ML training, so LAB01 comparisons
-  are educational benchmarks, not independent generalization evidence.
+- The dataset and its test results were seen in the earlier ML training, so LAB01 evaluation
+  results, including test results, are educational and not independent generalization
+  evidence.
 - Dataset qualification statistics were computed on the **full file**, including rows that will
   later belong to the test split. They qualify the data and must not guide feature, model or
   threshold choices. The same applies to findings remembered from the earlier ML labs.
-- A single stratified split gives one estimate; differences between models may be within
-  sampling noise.
+- A single stratified split gives one estimate; metric values, and differences between
+  partitions, may reflect sampling noise.
 - No temporal information is used, so performance on future shipments is not evaluated.
 - Observed categories and numeric ranges describe this file only.
-- Predicted probabilities are not checked for calibration in the core scope.
+- The core scope does not check probability calibration. A reliability diagram and the Brier
+  Score are planned as supporting material, without calibration fitting; no probability is
+  claimed to be calibrated.
+- Single-evaluation protection of the test set will be procedural beyond one kernel
+  ([limitations](#limitations--methodological-isolation)).
 - Fairness is not evaluated; excluding `Gender` does not prove that a model is fair.
 - Bitwise reproducibility across devices, platforms and library versions is not guaranteed.
 
@@ -1525,8 +1890,13 @@ implementation and validation checkpoint before the next one starts.
 | 04 | Feedforward, MLP & Forward Propagation | Implemented |
 | 05 | Loss, Gradient Descent & Backpropagation | Implemented |
 | 06 | Building a Neural Network with PyTorch | Implemented; applied training validated under an owner declaration, blocked by default |
-| 07 | Model Evaluation & ML Baseline Comparison | Planned |
+| 06 extension | Fixed-state metric history | Planned |
+| 07 | Neural Network Evaluation & Learning Diagnostics | Planned |
 | 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
+
+Section 07 depends on the Section 06 extension. Each implementation step needs its own
+approval. The [known differences](#known-differences-outside-this-document) in the notebook
+and other files are to be resolved in a later controlled step.
 
 ### Open Decisions for Notebook Implementation
 
@@ -1548,13 +1918,76 @@ configuration changes; the configuration validator rejects unknown keys, so addi
 | Split procedure | Two stratified `train_test_split` calls on positions with the configured seed; no identity with earlier labs is claimed |
 | MLP state to keep | Final epoch of the main configured run |
 | Training loss reporting | Sample-weighted running loss during the epoch |
-| Thread policy (PyTorch) | `runtime.num_threads` sets PyTorch intra-op threads; Scikit-learn baselines are decided in Section 07 |
+| Thread policy (PyTorch) | `runtime.num_threads` sets PyTorch intra-op threads; Section 06 adds no thread limit for Scikit-learn |
+
+**Decided for Section 07 (curriculum revision, 2026-12-01):**
+
+| Topic | Decision |
+|---|---|
+| Scope | One neural network is evaluated; no conventional ML baselines and no model selection |
+| Candidate | Final epoch of the main configured run |
+| Decision threshold | The configured value, declared before results; not hardcoded, optimized or selected |
+| Test evaluation | A separate default-deny opt-in is mandatory; lifecycle `NOT_EVALUATED`, `IN_PROGRESS`, `COMPLETED`, `FAILED` |
+| References | [Analytical references](#analytical-reference-values) only |
+| Undefined metrics | Reported as undefined |
+| Model acceptance | Engineering acceptance without performance thresholds |
 
 **Still open:**
 
 | Topic | Decision needed | Needed by |
 |---|---|---|
 | Dataset use | Verify a basis (license or written permission) for corporate training and redistribution, or choose another dataset. Development validation relied only on an owner declaration | Corporate delivery |
-| Baseline configuration | Baseline hyperparameters, `DummyClassifier` strategy, solver and iteration limits, and where they are configured | Section 07 |
-| Baseline thread policy | Whether and how `runtime.num_threads` applies to Scikit-learn | Section 07 |
-| Selection protocol | Tie handling; whether a non-default threshold is selected and by which criterion; whether the final test report also shows the Dummy reference | Section 07 |
+| Declaration scope | Confirm whether the development validation declaration covers fresh training for the metric history extension and the protected test evaluation, or establish another basis | Before the next real-data run |
+| Non-interference tolerance | The tolerance for comparing the pipeline with and without the extension, declared before the runs | Section 06 extension |
+| Test opt-in mechanism | How the mandatory opt-in is implemented (the requirement itself is decided) | Section 07 implementation |
+| Reliability diagram binning | Binning policy, decided before implementation and before results | Section 07 implementation |
+| Document synchronization | Resolve the [known differences](#known-differences-outside-this-document); changing frozen Section 00–05 notebook cells needs explicit approval | A later controlled step |
+
+## Curriculum Revision Log
+
+### 2026-12-01 — Section 07 revision
+
+A documentation change only. No revised or new requirement is implemented or validated, and
+the recorded Section 06 evidence is unchanged.
+
+- **Section 07 identity:** "Model Evaluation & ML Baseline Comparison" is replaced by
+  "Neural Network Evaluation & Learning Diagnostics".
+- **Removed from scope:** `DummyClassifier`, `LogisticRegression`, `RandomForestClassifier`,
+  conventional ML model fitting, the experimental ML-versus-DL comparison, baseline
+  hyperparameters, the baseline thread policy and cross-model selection.
+- **Kept:** the conceptual comparison in Section 01, the Machine Learning prerequisites and
+  analytical reference values.
+- **Schedule:** Section 07 changes from 15 to 25 minutes and LAB01 from 150 to 160 minutes,
+  including the unchanged 10-minute break. Other section durations are unchanged.
+
+| Identifier | Change |
+|---|---|
+| LO-03 | Text unchanged; now Section 01 only |
+| LO-24 | **Meaning changed:** from comparing with conventional ML baselines to diagnosing learning behavior and generalization |
+| V14 | Figure unchanged; its role is now stated as the **online** loss optimization diagnostic, also reused in Section 07 |
+| V16 | **Meaning changed:** from a model comparison chart to fixed-state loss and accuracy learning curves |
+| V18, V19 | Added: conceptual learning patterns; reliability diagram |
+| M9–M11 | Added: weighted loss and accuracy; threshold-based metrics; score-based metrics |
+| NB-27 | **Meaning changed:** from including three baselines to training no conventional ML estimator |
+| NB-28 | **Meaning changed:** from identical partitions across models to the partitions of the same Section 06 run |
+| NB-30 | **Meaning changed:** from model selection on validation data to completing validation diagnostics before test access |
+| NB-33 | **Meaning changed:** from reporting an ML/DL comparison to evidence-based generalization and error conclusions |
+| NB-41–NB-47 | Added |
+
+### Known differences outside this document
+
+The notebook and the other files below were **not** modified by the revision. Where they
+differ, this document defines the future work.
+
+| Location | Outdated content |
+|---|---|
+| Notebook `lab01-title` | States a 150-minute session |
+| Notebook `s00-01-intro`, `s01-04-comparison`, `s01-06-use-cases`, `s01-06-business-case` | Announce an experimental comparison with conventional ML baselines |
+| Notebook `s01-07-reasoning` | A conceptual answer says an MLP should be shown against baselines under the same protocol |
+| Notebook `s06-02-split`, `s06-02-split-code` (comment), `s06-09-reasoning` | Say the test set is used after model selection |
+| Notebook `s06-08-interpretation` | Refers to baselines in Section 07 |
+| Notebook `s06-08-curves`, `s06-08-v14-code` | V14 text and labels do not identify the training curve as online loss |
+| Notebook `s06-handoff` | Describes handoff fields in terms of baselines |
+| Notebook `s06-summary` | Names the earlier Section 07 and its baselines |
+| [`config/settings.yaml`](../../config/settings.yaml), `lab01.evaluation` comment | Says to select alternative thresholds on validation data; the revised policy selects no threshold |
+| [Root README](../../README.md), dataset limitations | Refers to LAB01 model comparisons |
