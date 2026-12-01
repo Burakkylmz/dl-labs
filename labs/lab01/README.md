@@ -6,16 +6,17 @@
 |---|---|
 | Environment, Docker CPU/CUDA runtimes, configuration, dataset loading and feature contract | **Implemented and validated** in earlier repository steps (see the [root README](../../README.md)) |
 | This document | Curriculum and implementation contract for LAB01 |
-| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–05 |
+| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–06; the applied training of Section 06 has **not been executed** |
 | Section 00 — Environment & Dataset Readiness | **Implemented** (see its [validation scope](#section-00--environment--dataset-readiness)) |
 | Section 01 — Deep Learning Introduction & ML vs DL | **Implemented** as Markdown only, with V01 and V02 (see its [implementation status](#section-01--deep-learning-introduction--ml-vs-dl)) |
 | Section 02 — Artificial Neurons & Perceptron | **Implemented** with NumPy, Matplotlib and notebook assertions on synthetic data (see its [implementation status](#section-02--artificial-neurons--perceptron)) |
 | Section 03 — Weights, Biases & Activation Functions | **Implemented** with NumPy, Matplotlib and notebook assertions on synthetic data (see its [implementation status](#section-03--weights-biases--activation-functions)) |
 | Section 04 — Feedforward, MLP & Forward Propagation | **Implemented** with NumPy, Matplotlib, `torch.nn` layers on CPU and notebook assertions on synthetic data (see its [implementation status](#section-04--feedforward-mlp--forward-propagation)) |
 | Section 05 — Loss, Gradient Descent & Backpropagation | **Implemented** with NumPy, Matplotlib, PyTorch autograd and SGD on CPU and notebook assertions on synthetic data (see its [implementation status](#section-05--loss-gradient-descent--backpropagation)) |
-| Sections 06–08 | **Pending.** Not in the notebook yet |
-| Preprocessing, data split, baselines, applied PyTorch MLP and its training, evaluation, result plots | **Planned.** Not implemented, not executed |
-| Model results, training times, CPU/CUDA comparisons | **None exist.** This document reports no experimental results |
+| Section 06 — Building a Neural Network with PyTorch | **Code implemented; applied training BLOCKED** by an authorization gate and not executed. Only the stages before training have run on the real dataset (see its [implementation status](#section-06--building-a-neural-network-with-pytorch)) |
+| Sections 07–08 | **Pending.** Not in the notebook yet |
+| Baselines, model evaluation, test evaluation | **Planned.** Not implemented, not executed |
+| Model results, training times, CPU/CUDA training comparisons | **None exist.** The applied MLP has not been trained on the dataset; this document reports no model results |
 
 Dataset facts in this document were observed during dataset qualification. Everything about
 model behavior is a plan, not an observation.
@@ -170,6 +171,25 @@ The file is not in this repository and is not downloaded automatically. Follow
   apply to the dataset.
 - The dataset is not committed to GitHub; each user obtains it manually.
 - Terms of use must be verified separately before corporate training use.
+- A matching file fingerprint is **not** a permission to use the data.
+- **Section 06 development (2026-12-01):** no written basis for training on this dataset was
+  found in the repository. The project owner decided to write the Section 06 code **without
+  training on the real dataset**. Applied training is blocked by default (see below).
+
+| Authorization | Status |
+|---|---|
+| Local development authorization | **UNVERIFIED** |
+| Corporate training authorization | **UNVERIFIED** |
+| Redistribution authorization | **UNVERIFIED** |
+| Applied model training | **BLOCKED** |
+
+**Training authorization gate:** the notebook defines `s06_training_authorized = False` in
+subsection 06.07. It exists only in memory and is deliberately **not** a `settings.yaml` key.
+Setting it to `True` **verifies no license and grants no legal permission**; it only records
+that the project owner states the use has been authorized. Do not enable it before that
+authorization is actually confirmed: the owner then sets it in memory after the authorization
+cell, and the notebook is never committed with `True`. The gate prevents unintended training;
+it is not a security boundary.
 - The dataset was already used in the earlier Machine Learning training.
 
 ## Target Semantics
@@ -252,7 +272,7 @@ from the shape of the preprocessed training matrix.
 ## Notebook Section Architecture
 
 Notebook: [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb).
-It currently contains **Sections 00–05**; the contracts for Sections 06–08 are plans.
+It currently contains **Sections 00–06**; the contracts for Sections 07–08 are plans.
 
 Each section contract below defines the same items. Formulas are numbered M1–M8 in
 [Mathematical Foundations](#mathematical-foundations). Visualizations are listed with their
@@ -453,7 +473,7 @@ priority in the [Visualization Plan](#visualization-plan).
   and `nn.Linear` explicit.
 - **Implementation status:** **Implemented** (subsections 04.01–04.07) with a fixed `2 → 3 → 1`
   network, hand-chosen parameters and one hidden ReLU layer; the output is a raw logit. This
-  network is not the applied LAB01 MLP, which Section 06 has yet to build. V08 and V09 are
+  network is not the applied LAB01 MLP, which Section 06 builds. V08 and V09 are
   Matplotlib schematics; V09 reads its shapes, logits and parameter counts from executed arrays.
   No loss, gradient, optimizer or parameter update is implemented.
 - **M3 implementation evidence:** batch-first forward propagation in NumPy for one sample and a
@@ -638,6 +658,78 @@ priority in the [Visualization Plan](#visualization-plan).
   session. Losses and gradients are checked to be finite. Before creating the MLP, re-apply the
   seed with `set_random_seed(config["random_seed"])`, so that model initialization does not
   depend on how often earlier cells ran; shuffle with an explicitly seeded `torch.Generator`.
+- **Implementation status:** **Code implemented** (subsections 06.01–06.09), **applied training
+  not executed** (see [Dataset Governance](#dataset-governance)). The training run, history, V14,
+  the learning-rate experiment, the student comparison and the `READY` handoff have **no
+  real-data evidence**, and no training or validation loss exists for this dataset.
+- **Split procedure:** two stratified `train_test_split` calls on sample positions, both with
+  `random_seed`: first train against a holdout of size `validation_ratio + test_ratio`, then
+  the holdout into validation and test with `test_size = test_ratio / (validation_ratio +
+  test_ratio)`. Observed with the defaults: 7699 / 1650 / 1650 samples (class 0 / class 1:
+  3105 / 4594, 665 / 985, 666 / 984). Membership and ordered SHA-256 fingerprints of positions
+  and IDs (little-endian `int64`) are computed in the notebook. They were identical in local
+  Windows (CUDA), Docker CPU and Docker CUDA. Identity with the split of the earlier ML labs
+  was not checked and is not claimed.
+- **Preprocessing policy:** `ColumnTransformer` with `OneHotEncoder(handle_unknown="ignore",
+  drop=None)` and `StandardScaler`, **fitted on the training split only**, dense `float32`
+  output. The audit compares the fitted statistics with values computed from the training rows.
+  Observed width with the defaults: 15, read from the transformed matrix. The three matrices
+  were bit-identical in the three environments.
+- **Tensor and model contracts:** `float32` features and targets, targets `(B, 1)`, batches
+  moved to the selected device one at a time; `S06ShipmentMLP` built from the configuration,
+  one raw logit, no Sigmoid. Observed with the defaults: batches 121 (last 19) for training and
+  26 (last 50) for validation, and 401 trainable parameters. Initialization was bit-identical
+  between Docker CPU and Docker CUDA; against local Windows, 147 of 401 values differed by at
+  most `3.0e-8`. A forward pass on 64 fixed training rows agreed across CPU and CUDA within
+  `rtol=1e-4`, `atol=1e-5` (largest pairwise difference `4.5e-8`).
+- **Training configuration and loop (code):** values come from `lab01.training`; plain SGD and
+  `BCEWithLogitsLoss(reduction="mean")`, with no fallback for other values. Gradients are
+  checked before every optimizer step, validation runs in `eval()` and `inference_mode()` and
+  is checked not to change parameters, and epoch losses are sample-weighted. Training loss is
+  accumulated during the epoch; validation loss is computed after it. Fitting time is the sum
+  of training-epoch durations and excludes validation.
+- **Candidate rule:** the **final epoch** of the main configured run, declared before results;
+  no best-epoch selection and no early stopping.
+- **Controlled experiment (code):** only the learning rate changes
+  (`2 × configured learning_rate`), in memory, with a new model, optimizer and loaders. It is not
+  a hyperparameter search and cannot replace the candidate.
+- **Test set protection:** the test partition is created, audited for stratification and
+  transformed. No test tensor or `DataLoader` is created, and in the executed stages no test row
+  reached the model. The status is `NOT_EVALUATED`. This is methodological isolation, not a
+  security boundary.
+- **Section 07 handoff (code):** the in-memory dictionary `s06_handoff` carries the dataset and
+  configuration identity, split positions and fingerprints, raw and transformed partitions, the
+  protected test partition, the fitted preprocessor, feature names, input dimension,
+  architecture, initial and final model states, history, separate timing values, device,
+  candidate rule, test status and `section_06_status`. It is set to `READY` only after all
+  consistency checks pass; nothing is saved to disk.
+- **Training authorization gate:** `s06_require_training_authorization()` raises unless the
+  flag is exactly `True`. It is the first step of `s06_run_training()`,
+  `s06_train_one_epoch()` and the experiment cell, so it also covers the main run and direct
+  calls. A rejection first invalidates the handoff, run, experiment, candidate and history
+  values. Validated **only with synthetic data** in disposable project copies on local Windows
+  (CUDA and CPU device policies): Run All stops at the main training cell; no loss, backward or
+  optimizer step happens on blocked paths; parameters and random states stay unchanged; stale
+  results cannot remain `READY`; and an explicitly authorized synthetic run still works. Docker
+  was not used for this correction.
+- **Code checks without real training:** the complete section ran on a random **synthetic**
+  fixture in the three environments, only for targeted negative tests and their positive
+  controls. The training loop matched an independent manual SGD reference. **This is not
+  training evidence.** Three faults (missing gradient reset, unweighted epoch averaging, Sigmoid
+  before the loss) were found only by that external reference, not by notebook assertions.
+- **Thread policy:** `runtime.num_threads` sets PyTorch intra-op threads through
+  `configure_runtime()`. Section 06 adds no thread limit for Scikit-learn.
+- **Objective coverage:** the content addresses LO-18, LO-19, LO-20, LO-21, LO-22 and LO-25
+  (awareness). LO-20's "run" part cannot be practiced until training is authorized. No learner
+  evidence has been collected.
+- **Execution validation scope:** the real-data evidence above was collected **before the
+  authorization gate was added**, in fresh kernels on local Windows, Docker CPU and Docker CUDA
+  (existing images, no rebuild), with the notebook **truncated before the first training cell**
+  (86 of the then 91 code cells). It was not repeated on the real data after the correction; the
+  correction changes no split, preprocessing, tensor or model-building statement. Full-notebook
+  execution on the real data was not performed. The
+  25-minute duration has not been timed, and the rendering has not been visually checked in
+  JupyterLab or on GitHub.
 
 ### Section 07 — Model Evaluation & ML Baseline Comparison
 
@@ -1010,10 +1102,11 @@ training, the comparison is **not** independent evidence of production generaliz
 
 ## Visualization Plan
 
-**V01–V12 are implemented** in the notebook (V01–V03 as text diagrams, V04–V12 as Matplotlib
-figures of synthetic data, mathematical functions or conceptual schematics); **V13–V17 are
-planned** and do not exist yet. V09 is implemented for Section 04 only; its reuse with real
-shapes in Section 06 is still planned. *Conceptual* figures are illustrations and must be
+**V01–V13 are implemented** in the notebook (V01–V03 as text diagrams, V04–V13 as Matplotlib
+figures of synthetic data, mathematical functions or conceptual schematics); V09 is also reused
+in Section 06 with the shapes of the applied model, and V13 shows executed shapes. **V14 has
+code but no figure from real data**, because the applied training has not been executed.
+**V15–V17 are planned** and do not exist yet. *Conceptual* figures are illustrations and must be
 labeled as such. *Result* figures may be created only from real executed results.
 **Core** figures are shown during the session; **Supporting** figures may be shown briefly or
 left for independent study.
@@ -1044,7 +1137,7 @@ The **core checkpoints** are the one *Student checkpoint* in each section contra
 inside the section durations. The exercise bank below supports them: items marked **Core** are
 what the checkpoints draw on; **Practice** items are optional independent work outside the
 150 minutes. No student guide is included at this stage. The only solution material is the
-expected reasoning that follows the Section 01–05 checkpoints in the notebook.
+expected reasoning that follows the Section 01–06 checkpoints in the notebook.
 
 | Category | Exercise | Section | Scope |
 |---|---|---|---|
@@ -1107,7 +1200,7 @@ Advanced experiments never use the test set.
 
 ## Running Instructions
 
-> The notebook currently contains **Sections 00–05**. Complete
+> The notebook currently contains **Sections 00–06**. Complete
 > [dataset placement](../../README.md#manual-placement) first, open
 > `labs/lab01/lab01_deep_learning_fundamentals.ipynb` in JupyterLab and use
 > **Kernel → Restart Kernel and Run All Cells**. The readiness summary (subsection 00.11) must
@@ -1115,6 +1208,15 @@ Advanced experiments never use the test set.
 > (Sections 04 and 05 also run small PyTorch layers on CPU) whose assertions stop the notebook
 > if a result differs from the expected value. Subsection 05.06 updates parameters: to repeat
 > it, re-run its code cells from the layer-construction cell onwards, not the update cell alone.
+>
+> 🔒 **Run All stops at the main training cell of subsection 06.07, on purpose.** With the
+> default `s06_training_authorized = False` that cell raises `RuntimeError: Applied training is
+> blocked because dataset usage authorization has not been confirmed.` The later Section 06
+> cells (history, V14, experiment, handoff) do not run, and no model is trained. Subsections
+> 06.01–06.06 do run before it, including the split and the preprocessing fit on the dataset:
+> the gate blocks training only. See [Dataset Governance](#dataset-governance) before changing
+> the flag. The training code has not been run on the real data. When authorized, each run of
+> the main training cell starts a fresh run; it never adds epochs to a trained model.
 
 ### Local Environment
 
@@ -1178,7 +1280,7 @@ No outcome depends on a model reaching a particular accuracy or ROC-AUC.
 ## Notebook Engineering Acceptance Criteria
 
 These are implementation gates for the **complete** notebook. None has received a final
-evaluation, because Sections 06–08 do not exist yet.
+evaluation, because Sections 07–08 do not exist yet and the Section 06 training has not been executed.
 
 **Status of every criterion: PLANNED — Pending Notebook Implementation and Validation**
 
@@ -1208,7 +1310,16 @@ Section 05 adds partial evidence for **NB-14** (Gradient Descent on a scalar obj
 SGD update) and **NB-15** (single-neuron Backpropagation and autograd). For **NB-22**, **NB-24**
 and **NB-25** it only shows raw logits passed to `BCEWithLogitsLoss`, one real parameter update
 and finite loss and gradients on the synthetic example. This does not satisfy any applied
-training gate; Section 06 has yet to implement training.
+training gate.
+
+Section 06 adds partial evidence from the **real data, before training**: **NB-16** (reproducible
+stratified split), **NB-17** (no overlap), **NB-18** (training-only preprocessing fit), **NB-19**
+(dynamic input dimension), **NB-20** (tensor dtype and shape contracts) and **NB-21** (native
+PyTorch MLP). For **NB-22** it shows the model structure and loss configuration. **NB-23**,
+**NB-24**, **NB-25** (applied training) and **NB-26** (loss curves) have **code only**: they have
+no real-data evidence. **NB-31** has partial evidence (no test tensors, no test row reached the
+model before training), and **NB-34** only covers pre-training device placement and forward
+agreement; no training or timing claim is made. NB-27–NB-30, NB-32 and NB-33 are not started.
 
 | ID | Future Notebook Acceptance Criteria |
 |---|---|
@@ -1286,7 +1397,7 @@ implementation and validation checkpoint before the next one starts.
 | 03 | Weights, Biases & Activation Functions | Implemented |
 | 04 | Feedforward, MLP & Forward Propagation | Implemented |
 | 05 | Loss, Gradient Descent & Backpropagation | Implemented |
-| 06 | Building a Neural Network with PyTorch | Planned |
+| 06 | Building a Neural Network with PyTorch | Code implemented; applied training BLOCKED (dataset use unverified) |
 | 07 | Model Evaluation & ML Baseline Comparison | Planned |
 | 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
 
@@ -1303,13 +1414,20 @@ configuration changes; the configuration validator rejects unknown keys, so addi
 | Expected dataset fingerprint | `config/settings.yaml`, section `dataset_integrity` (validated by the configuration loader) |
 | Device resolution and seeding | Reusable module [`src/runtime.py`](../../src/runtime.py), tested by `tests/test_runtime.py` |
 
+**Decided for Section 06:**
+
+| Topic | Decision |
+|---|---|
+| Split procedure | Two stratified `train_test_split` calls on positions with the configured seed; no identity with earlier labs is claimed |
+| MLP state to keep | Final epoch of the main configured run |
+| Training loss reporting | Sample-weighted running loss during the epoch |
+| Thread policy (PyTorch) | `runtime.num_threads` sets PyTorch intra-op threads; Scikit-learn baselines are decided in Section 07 |
+
 **Still open:**
 
 | Topic | Decision needed | Needed by |
 |---|---|---|
-| Split procedure | Exact splitting calls derived from the configured ratios; whether identity with the earlier labs will be verified or not claimed | Section 06 |
-| MLP state to keep | Final epoch, or best validation epoch with a stated criterion | Section 06 |
-| Training loss reporting | Running loss during the epoch or recomputed after it | Section 06 |
+| Dataset use | Establish a basis for training on the dataset, or choose another dataset, before Section 06 training is executed and before corporate delivery | Section 06 execution |
 | Baseline configuration | Baseline hyperparameters, `DummyClassifier` strategy, solver and iteration limits, and where they are configured | Section 07 |
-| Thread policy | How `runtime.num_threads` applies to PyTorch and Scikit-learn | Section 06 |
+| Baseline thread policy | Whether and how `runtime.num_threads` applies to Scikit-learn | Section 07 |
 | Selection protocol | Tie handling; whether a non-default threshold is selected and by which criterion; whether the final test report also shows the Dummy reference | Section 07 |
