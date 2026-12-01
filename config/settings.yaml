@@ -132,7 +132,9 @@ lab01:
     loss_function: bce_with_logits
 
   evaluation:
-    # Probability threshold for the positive class; select alternatives on validation data only.
+    # Probability threshold for the positive class. Use the configured value.
+    # Threshold analysis on validation data is instructional only: do not optimize or
+    # select an alternative threshold, and never use test results for threshold selection.
     decision_threshold: 0.5
     primary_metric: roc_auc
     metrics:

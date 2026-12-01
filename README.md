@@ -610,9 +610,11 @@ above against the real file for that.
 ### Limitations
 
 - The license and redistribution terms are not verified (see above).
-- The same dataset was used in the earlier `ml-labs` Machine Learning training, and its
-  test-split results have already been seen. LAB01 model comparisons are therefore
-  educational benchmarks, not independent evidence of production generalization.
+- The same dataset was used in the earlier `ml-labs` Machine Learning training, and LAB01
+  builds on the Machine Learning knowledge from that training. It has not been verified that
+  the earlier test partition and the LAB01 test partition are identical. LAB01 evaluation
+  results are educational and must not be presented as fully independent evidence of
+  production generalization.
 - The prediction-time availability of the selected features is an assumption.
 - Observed category values and numeric ranges describe this file only; they are not
   business constraints.

@@ -15,7 +15,8 @@
 | Section 05 — Loss, Gradient Descent & Backpropagation | **Implemented** with NumPy, Matplotlib, PyTorch autograd and SGD on CPU and notebook assertions on synthetic data (see its [implementation status](#section-05--loss-gradient-descent--backpropagation)) |
 | Section 06 — Building a Neural Network with PyTorch | **Implemented.** Applied training validated on local CUDA, Docker CPU and Docker CUDA under a project-owner declaration; **blocked by default** by an authorization gate (see its [implementation status](#section-06--building-a-neural-network-with-pytorch)) |
 | Sections 07–08 | **Pending.** Not in the notebook yet |
-| Curriculum revision for Section 07 (2026-12-01) | **Documentation only** (see the [Curriculum Revision Log](#curriculum-revision-log)). The notebook still carries wording of the earlier plan ([known differences](#known-differences-outside-this-document)) |
+| Curriculum revision for Section 07 (2026-12-01) | **Documentation only** (see the [Curriculum Revision Log](#curriculum-revision-log)) |
+| Curriculum synchronization (2026-12-01) | Notebook text, one code comment and the V14 title and legend labels, the root README and a configuration comment follow the revision. The notebook was **not re-executed**. Remaining differences are listed [here](#known-differences-outside-this-document) |
 | Section 06 extension — fixed-state metric history | **PLANNED.** Not implemented, not executed |
 | Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PLANNED.** Not implemented, not executed |
 | Conventional ML baselines and experimental ML-versus-DL comparison | **Removed from scope** by the curriculum revision |
@@ -1551,8 +1552,23 @@ not change.
   procedural rule: the candidate and protocol are fixed before test results are seen, and no
   test result, from any kernel, feeds back into a decision. A repeated evaluation in a new
   kernel is reported as a repetition and provides no new independent evidence.
-- The dataset and its test results were seen in the earlier ML training. The final test
-  evaluation is therefore not independent evidence of production generalization.
+- Reuse of the dataset in the earlier ML training is confirmed. Whether the earlier test
+  partition and the LAB01 test partition are identical is **unverified**. No claim of
+  independent evidence of production generalization is made for the final test evaluation.
+
+#### Instructor-Led Delivery
+
+This is an instructional and methodological policy. The notebook does **not** identify users
+and cannot technically enforce who performs a step. The opt-in, lifecycle and protection
+rules above apply unchanged.
+
+- Corporate training may be delivered only **after** the required dataset use permission has
+  been obtained. Corporate training authorization is currently **UNVERIFIED**
+  ([Dataset Governance](#dataset-governance)).
+- The **instructor** performs the final test evaluation within the declared protocol.
+- **Students** focus on training and validation diagnostics.
+- Students may inspect the recorded final evaluation results.
+- Independent student kernels must **not** be treated as independent test evidence.
 
 ### Model Acceptance
 
@@ -1569,7 +1585,8 @@ figures of synthetic data, mathematical functions or conceptual schematics); V09
 in Section 06 with the shapes of the applied model, and V13 shows executed shapes. **V14 is
 implemented** and was generated from the executed loss history during the 2026-12-01 validation;
 like all outputs, the figure is not committed. Its training curve is the **online** training
-loss; the current figure labels do not say so.
+loss. The curriculum synchronization changed its title and legend labels to say so; the
+plotted data is unchanged, and the relabeled figure has not been executed or rendered.
 **V15–V19 are planned** and do not exist yet. *Conceptual* figures are illustrations and must be
 labeled as such. *Result* figures may be created only from real executed results.
 **Core** figures are shown during the session; **Supporting** figures may be shown briefly or
@@ -1590,7 +1607,7 @@ left for independent study.
 | V11 | Gradient Descent Trajectory and Learning Rate Effect | Parameter updates | Conceptual (synthetic) | Core | 05 |
 | V12 | Backpropagation Graph | Gradient flow through layers | Conceptual | Core | 05 |
 | V13 | Preprocessing, Training Workflow and Device Placement | Pipeline orientation | Conceptual | Supporting | 06 |
-| V14 | Training/Validation Loss Curves (online training loss) | Optimization diagnostic | Result | Core | 06, 07 (reused) |
+| V14 | Online Training Loss and End-of-Epoch Validation Loss | Optimization diagnostic | Result | Core | 06, 07 (reused) |
 | V15 | Confusion Matrix, ROC Curve, Precision–Recall Curve | Errors, ranking quality, positive class performance | Result | Core | 07 |
 | V16 | Fixed End-of-Epoch Loss and Accuracy Learning Curves, training and validation | Learning behavior and generalization | Result | Core | 07 |
 | V17 | Architecture Comparison (CNN, RNN, LSTM, Transformer sketches) | Architecture awareness | Conceptual | Core | 08 |
@@ -1858,9 +1875,9 @@ NB-08 requires execution on a CUDA-capable machine. NB-37 requires a timed rehea
 - The dataset is educational and not verified production data from a logistics company.
 - Its license and redistribution permission are not verified.
 - Prediction-time availability of the selected features is an assumption.
-- The dataset and its test results were seen in the earlier ML training, so LAB01 evaluation
-  results, including test results, are educational and not independent generalization
-  evidence.
+- Reuse of the dataset in the earlier ML training is confirmed; whether the earlier and LAB01
+  test partitions are identical is unverified. LAB01 evaluation results, including test
+  results, are educational, and no independent production generalization is claimed.
 - Dataset qualification statistics were computed on the **full file**, including rows that will
   later belong to the test split. They qualify the data and must not guide feature, model or
   threshold choices. The same applies to findings remembered from the earlier ML labs.
@@ -1895,8 +1912,10 @@ implementation and validation checkpoint before the next one starts.
 | 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
 
 Section 07 depends on the Section 06 extension. Each implementation step needs its own
-approval. The [known differences](#known-differences-outside-this-document) in the notebook
-and other files are to be resolved in a later controlled step.
+approval. The curriculum wording of the notebook, root README and configuration comment was
+synchronized with this contract on 2026-12-01; the
+[remaining differences](#known-differences-outside-this-document) are labels in executable
+code. Synchronization implemented none of the planned items.
 
 ### Open Decisions for Notebook Implementation
 
@@ -1931,6 +1950,7 @@ configuration changes; the configuration validator rejects unknown keys, so addi
 | References | [Analytical references](#analytical-reference-values) only |
 | Undefined metrics | Reported as undefined |
 | Model acceptance | Engineering acceptance without performance thresholds |
+| Delivery | [Instructor-led](#instructor-led-delivery) final test evaluation, as an instructional and methodological policy |
 
 **Still open:**
 
@@ -1941,7 +1961,8 @@ configuration changes; the configuration validator rejects unknown keys, so addi
 | Non-interference tolerance | The tolerance for comparing the pipeline with and without the extension, declared before the runs | Section 06 extension |
 | Test opt-in mechanism | How the mandatory opt-in is implemented (the requirement itself is decided) | Section 07 implementation |
 | Reliability diagram binning | Binning policy, decided before implementation and before results | Section 07 implementation |
-| Document synchronization | Resolve the [known differences](#known-differences-outside-this-document); changing frozen Section 00–05 notebook cells needs explicit approval | A later controlled step |
+| Recording final results | How the instructor records and shares the final evaluation results with students; notebook outputs and prediction files are not committed | Section 07 implementation |
+| Remaining labels | Whether to relabel the online loss in the [executable strings still open](#known-differences-outside-this-document) | Section 06 extension |
 
 ## Curriculum Revision Log
 
@@ -1976,18 +1997,39 @@ the recorded Section 06 evidence is unchanged.
 
 ### Known differences outside this document
 
-The notebook and the other files below were **not** modified by the revision. Where they
-differ, this document defines the future work.
+The notebook and the other files below were **not** modified by the Section 07 revision. The
+status column records the later curriculum synchronization. Where a difference remains, this
+document defines the future work.
 
-| Location | Outdated content |
-|---|---|
-| Notebook `lab01-title` | States a 150-minute session |
-| Notebook `s00-01-intro`, `s01-04-comparison`, `s01-06-use-cases`, `s01-06-business-case` | Announce an experimental comparison with conventional ML baselines |
-| Notebook `s01-07-reasoning` | A conceptual answer says an MLP should be shown against baselines under the same protocol |
-| Notebook `s06-02-split`, `s06-02-split-code` (comment), `s06-09-reasoning` | Say the test set is used after model selection |
-| Notebook `s06-08-interpretation` | Refers to baselines in Section 07 |
-| Notebook `s06-08-curves`, `s06-08-v14-code` | V14 text and labels do not identify the training curve as online loss |
-| Notebook `s06-handoff` | Describes handoff fields in terms of baselines |
-| Notebook `s06-summary` | Names the earlier Section 07 and its baselines |
-| [`config/settings.yaml`](../../config/settings.yaml), `lab01.evaluation` comment | Says to select alternative thresholds on validation data; the revised policy selects no threshold |
-| [Root README](../../README.md), dataset limitations | Refers to LAB01 model comparisons |
+| Location | Difference found by the revision | Status |
+|---|---|---|
+| Notebook `lab01-title` | States a 150-minute session | Resolved |
+| Notebook `s00-01-intro`, `s01-04-comparison`, `s01-06-use-cases`, `s01-06-business-case` | Announce an experimental comparison with conventional ML baselines | Resolved |
+| Notebook `s01-07-reasoning` | A conceptual answer says an MLP should be shown against baselines under the same protocol | Kept: a general principle for a hypothetical checkpoint case, not a lab commitment |
+| Notebook `s06-02-split`, `s06-02-split-code` (comment), `s06-09-reasoning` | Say the test set is used after model selection | Resolved |
+| Notebook `s06-08-interpretation` | Refers to baselines in Section 07 | Resolved |
+| Notebook `s06-08-curves`, `s06-08-v14-code` | V14 text, title and legend do not identify the training curve as online loss | Resolved |
+| Notebook `s06-handoff` | Describes handoff fields in terms of baselines | Resolved |
+| Notebook `s06-summary` | Names the earlier Section 07 and its baselines | Resolved |
+| [`config/settings.yaml`](../../config/settings.yaml), `lab01.evaluation` comment | Says to select alternative thresholds on validation data; the revised policy selects no threshold | Resolved (comment only) |
+| [Root README](../../README.md), dataset limitations | Refers to LAB01 model comparisons | Resolved |
+| Notebook `s06-08-v14-code`, figure annotation and printed labels | Say "train", "Training loss change" and "training gap" for the online loss; executable strings outside the synchronization scope. Explained in `s06-08-interpretation` and code comments | **Open** |
+| Notebook `s06-09-experiment-code`, results table | The row "Final training loss" shows the online loss without saying so | **Open** |
+
+### 2026-12-01 — Curriculum synchronization
+
+Wording only. No planned requirement is implemented, and no notebook, training, inference or
+dataset step was executed for this change.
+
+- **Notebook:** twelve Markdown cells and two code cells were reviewed for change; thirteen
+  cells changed (eleven Markdown, two code), none was added or removed. In
+  `s06-02-split-code` only a comment changed. In `s06-08-v14-code` only comments, two legend
+  labels and the figure title changed; plot data and calculations are unchanged.
+- **Other files:** the root README dataset limitation and the `lab01.evaluation` threshold
+  comment in `config/settings.yaml`; configuration values are unchanged.
+- **This document:** methodological limitation wording (dataset reuse is confirmed, test
+  partition identity is unverified), the [instructor-led delivery](#instructor-led-delivery)
+  policy and the status of the differences above.
+- **Evidence:** the Section 06 applied training evidence of 2026-12-01 was produced with the
+  notebook **before** this synchronization. The synchronized notebook has not been executed,
+  and the recorded evidence is not presented as a validation of this change.
