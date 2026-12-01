@@ -6,14 +6,15 @@
 |---|---|
 | Environment, Docker CPU/CUDA runtimes, configuration, dataset loading and feature contract | **Implemented and validated** in earlier repository steps (see the [root README](../../README.md)) |
 | This document | Curriculum and implementation contract for LAB01 |
-| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–04 |
+| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–05 |
 | Section 00 — Environment & Dataset Readiness | **Implemented** (see its [validation scope](#section-00--environment--dataset-readiness)) |
 | Section 01 — Deep Learning Introduction & ML vs DL | **Implemented** as Markdown only, with V01 and V02 (see its [implementation status](#section-01--deep-learning-introduction--ml-vs-dl)) |
 | Section 02 — Artificial Neurons & Perceptron | **Implemented** with NumPy, Matplotlib and notebook assertions on synthetic data (see its [implementation status](#section-02--artificial-neurons--perceptron)) |
 | Section 03 — Weights, Biases & Activation Functions | **Implemented** with NumPy, Matplotlib and notebook assertions on synthetic data (see its [implementation status](#section-03--weights-biases--activation-functions)) |
 | Section 04 — Feedforward, MLP & Forward Propagation | **Implemented** with NumPy, Matplotlib, `torch.nn` layers on CPU and notebook assertions on synthetic data (see its [implementation status](#section-04--feedforward-mlp--forward-propagation)) |
-| Sections 05–08 | **Pending.** Not in the notebook yet |
-| Loss and gradient work, preprocessing, data split, baselines, applied PyTorch MLP and its training, evaluation, result plots | **Planned.** Not implemented, not executed |
+| Section 05 — Loss, Gradient Descent & Backpropagation | **Implemented** with NumPy, Matplotlib, PyTorch autograd and SGD on CPU and notebook assertions on synthetic data (see its [implementation status](#section-05--loss-gradient-descent--backpropagation)) |
+| Sections 06–08 | **Pending.** Not in the notebook yet |
+| Preprocessing, data split, baselines, applied PyTorch MLP and its training, evaluation, result plots | **Planned.** Not implemented, not executed |
 | Model results, training times, CPU/CUDA comparisons | **None exist.** This document reports no experimental results |
 
 Dataset facts in this document were observed during dataset qualification. Everything about
@@ -251,7 +252,7 @@ from the shape of the preprocessed training matrix.
 ## Notebook Section Architecture
 
 Notebook: [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb).
-It currently contains **Sections 00–04**; the contracts for Sections 05–08 are plans.
+It currently contains **Sections 00–05**; the contracts for Sections 06–08 are plans.
 
 Each section contract below defines the same items. Formulas are numbered M1–M8 in
 [Mathematical Foundations](#mathematical-foundations). Visualizations are listed with their
@@ -511,6 +512,57 @@ priority in the [Visualization Plan](#visualization-plan).
   example with a large learning rate, or when a mini-batch update is measured on other data).
   PyTorch accumulates gradients, so they must be reset. A full multilayer Backpropagation
   implementation is optional ([Advanced B](#advanced-b--neural-network-from-scratch-with-numpy)).
+- **Implementation status:** **Implemented** (subsections 05.01–05.08) on synthetic data: a
+  one-dimensional quadratic objective and a single two-input sigmoid neuron with one SGD update.
+  No real data, applied MLP, multilayer Backpropagation, `DataLoader` or training loop is
+  implemented. V10 (supporting), V11 and V12 (core) are Matplotlib figures; V10 and V12 are
+  conceptual and V11 plots executed trajectories.
+- **M5 and stable BCE evidence:** probability-based BCE (validated for interior probabilities)
+  and logit-based BCE (`np.logaddexp`, binary labels only) in NumPy. Notebook assertions cover
+  six reference losses, agreement of the two forms for logits in `[-4, 4]`, a controlled failure
+  of the probability form on a saturated sigmoid, and finite non-negative losses for logits up
+  to ±1000. Benign underflow to `0.0` and the rounding of `p − y` to zero are documented
+  limitations.
+- **M6 evidence:** eight updates on `½(w − 2)²` for learning rates 0.1, 1.0, 1.5 and 2.2, with
+  assertions for monotonic convergence, one-step arrival, oscillating convergence and
+  divergence. The convergence condition `0 < η < 2` is stated for this objective only.
+- **M7 and M8 evidence:** the chain rule and the `p − y` simplification are derived in Markdown.
+  Manual gradients (`[-0.25, -0.50]` for the weights, `-0.50` for the bias) match
+  hand-calculated values and a central-difference check using `s03_central_difference()`
+  (`rtol=1e-6`, `atol=1e-8`; observed maximum difference about `2.3e-12`). The batch mean
+  gradient formula is documented as supporting material; the notebook verifies only the
+  gradient with respect to the logits, on a two-sample example.
+- **Autograd and SGD evidence:** a new `nn.Linear(2, 1)` with the same parameters and
+  `BCEWithLogitsLoss(reduction="mean")` on raw logits. Autograd gradients match the manual ones
+  within `atol=1e-12`, and `backward()` leaves the parameters unchanged. One plain SGD step
+  (no momentum or weight decay) gives `[1.525, -0.45]` and `-0.20`, matching the manual update;
+  logit, probability and loss also match. The loss decreases in this controlled example, which
+  is not a general guarantee and says nothing about generalization.
+- **Gradient accumulation and reset evidence:** two backward passes double the gradients;
+  `zero_grad(set_to_none=True)` sets them to `None`; clean single-step gradients are rebuilt
+  before the update. The update cell checks its preconditions first, so re-running it alone
+  raises an error instead of applying a second update.
+- **Demonstration scope:** PyTorch work runs explicitly on **CPU** with `float64` (also when
+  Section 00 selects CUDA); the `float32` contract of Section 06 is unchanged. The layer is
+  created inside `torch.random.fork_rng(devices=[])`. The synthetic learning rate `0.10` is
+  independent of the configured `learning_rate`. This is not CUDA validation or training.
+- **Objective coverage:** the content addresses LO-13, LO-14, LO-15 (single neuron core,
+  multilayer awareness), LO-16, LO-18 and LO-21. The core checkpoint exercises a manual update
+  (LO-16) and the difference between Backpropagation and the optimizer (part of LO-15). It does
+  not require LO-13, LO-14, LO-18 or LO-21, and the optional supporting questions cover them
+  only partly. LO-18 and LO-21 continue in Section 06; applied training competence is not
+  covered yet. No learner evidence has been collected.
+- **Execution dependencies:** Section 05 uses `s03_sigmoid()`, `s03_sigmoid_derivative()` and
+  `s03_central_difference()` (Section 03), `plt` (Section 02) and `np`, `pd`, `torch` and
+  `display` (Section 00). No new package is required.
+- **Execution validation scope:** fresh-kernel execution of the whole notebook on local Windows
+  (CUDA build; Section 00 selected CUDA) and in the existing Docker CPU image (headless, no
+  rebuild), with bit-identical Section 05 values. State comparisons around Section 05 found no
+  change to the configuration, data, runtime settings, random states or earlier notebook
+  objects, including the Section 04 layer parameters, gradients and `requires_grad` flags; the
+  local run showed no new CUDA allocation or CUDA RNG change. Docker CUDA was not run. The
+  25-minute duration has not been timed, and the rendering has not been visually checked in
+  JupyterLab or on GitHub.
 
 ### Section 06 — Building a Neural Network with PyTorch
 
@@ -958,8 +1010,8 @@ training, the comparison is **not** independent evidence of production generaliz
 
 ## Visualization Plan
 
-**V01–V09 are implemented** in the notebook (V01–V03 as text diagrams, V04–V09 as Matplotlib
-figures of synthetic data, mathematical functions or conceptual schematics); **V10–V17 are
+**V01–V12 are implemented** in the notebook (V01–V03 as text diagrams, V04–V12 as Matplotlib
+figures of synthetic data, mathematical functions or conceptual schematics); **V13–V17 are
 planned** and do not exist yet. V09 is implemented for Section 04 only; its reuse with real
 shapes in Section 06 is still planned. *Conceptual* figures are illustrations and must be
 labeled as such. *Result* figures may be created only from real executed results.
@@ -992,7 +1044,7 @@ The **core checkpoints** are the one *Student checkpoint* in each section contra
 inside the section durations. The exercise bank below supports them: items marked **Core** are
 what the checkpoints draw on; **Practice** items are optional independent work outside the
 150 minutes. No student guide is included at this stage. The only solution material is the
-expected reasoning that follows the Section 01–04 checkpoints in the notebook.
+expected reasoning that follows the Section 01–05 checkpoints in the notebook.
 
 | Category | Exercise | Section | Scope |
 |---|---|---|---|
@@ -1055,13 +1107,14 @@ Advanced experiments never use the test set.
 
 ## Running Instructions
 
-> The notebook currently contains **Sections 00–04**. Complete
+> The notebook currently contains **Sections 00–05**. Complete
 > [dataset placement](../../README.md#manual-placement) first, open
 > `labs/lab01/lab01_deep_learning_fundamentals.ipynb` in JupyterLab and use
 > **Kernel → Restart Kernel and Run All Cells**. The readiness summary (subsection 00.11) must
-> report `READY`. Section 01 is Markdown only; Sections 02–04 run NumPy and Matplotlib cells
-> (Section 04 also runs small PyTorch layers on CPU) whose assertions stop the notebook if a
-> result differs from the expected value.
+> report `READY`. Section 01 is Markdown only; Sections 02–05 run NumPy and Matplotlib cells
+> (Sections 04 and 05 also run small PyTorch layers on CPU) whose assertions stop the notebook
+> if a result differs from the expected value. Subsection 05.06 updates parameters: to repeat
+> it, re-run its code cells from the layer-construction cell onwards, not the update cell alone.
 
 ### Local Environment
 
@@ -1125,7 +1178,7 @@ No outcome depends on a model reaching a particular accuracy or ROC-AUC.
 ## Notebook Engineering Acceptance Criteria
 
 These are implementation gates for the **complete** notebook. None has received a final
-evaluation, because Sections 05–08 do not exist yet.
+evaluation, because Sections 06–08 do not exist yet.
 
 **Status of every criterion: PLANNED — Pending Notebook Implementation and Validation**
 
@@ -1150,6 +1203,12 @@ visualized). It is not a final evaluation; the complete notebook does not exist 
 Section 04 adds partial evidence for **NB-12** (NumPy forward propagation) and **NB-13** (matrix
 and tensor dimensions for the small synthetic network). Its two standalone `nn.Linear` layers do
 not satisfy NB-20 or NB-21, which concern the applied MLP.
+
+Section 05 adds partial evidence for **NB-14** (Gradient Descent on a scalar objective and one
+SGD update) and **NB-15** (single-neuron Backpropagation and autograd). For **NB-22**, **NB-24**
+and **NB-25** it only shows raw logits passed to `BCEWithLogitsLoss`, one real parameter update
+and finite loss and gradients on the synthetic example. This does not satisfy any applied
+training gate; Section 06 has yet to implement training.
 
 | ID | Future Notebook Acceptance Criteria |
 |---|---|
@@ -1226,7 +1285,7 @@ implementation and validation checkpoint before the next one starts.
 | 02 | Artificial Neurons & Perceptron | Implemented |
 | 03 | Weights, Biases & Activation Functions | Implemented |
 | 04 | Feedforward, MLP & Forward Propagation | Implemented |
-| 05 | Loss, Gradient Descent & Backpropagation | Planned |
+| 05 | Loss, Gradient Descent & Backpropagation | Implemented |
 | 06 | Building a Neural Network with PyTorch | Planned |
 | 07 | Model Evaluation & ML Baseline Comparison | Planned |
 | 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
