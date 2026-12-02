@@ -14,11 +14,11 @@
 | Section 04 — Feedforward, MLP & Forward Propagation | **Implemented** with NumPy, Matplotlib, `torch.nn` layers on CPU and notebook assertions on synthetic data (see its [implementation status](#section-04--feedforward-mlp--forward-propagation)) |
 | Section 05 — Loss, Gradient Descent & Backpropagation | **Implemented** with NumPy, Matplotlib, PyTorch autograd and SGD on CPU and notebook assertions on synthetic data (see its [implementation status](#section-05--loss-gradient-descent--backpropagation)) |
 | Section 06 — Building a Neural Network with PyTorch | **Implemented.** Applied training validated on local CUDA, Docker CPU and Docker CUDA under a project-owner declaration; **blocked by default** by an authorization gate (see its [implementation status](#section-06--building-a-neural-network-with-pytorch)) |
-| Sections 07–08 | **Section 07:** only the 07-A Evaluation Foundation is in the notebook (subsections 07.01–07.10 are pending). **Section 08:** pending, not in the notebook yet |
+| Sections 07–08 | **Section 07:** the 07-A Evaluation Foundation (accepted and closed) and the 07-B Learning Diagnostics (subsections 07.01–07.03, implemented, targeted synthetic validation) are in the notebook; subsections 07.04–07.10 are pending. **Section 08:** pending, not in the notebook yet |
 | Curriculum revision for Section 07 (2026-12-01) | **Documentation only** (see the [Curriculum Revision Log](#curriculum-revision-log)) |
 | Curriculum synchronization (2026-12-01) | Notebook text, one code comment and the V14 title and legend labels, the root README and a configuration comment follow the revision. The synchronization itself executed no notebook. Remaining differences are listed [here](#known-differences-outside-this-document) |
 | Section 06 extension — fixed-state metric history | **Implemented** (2026-12-01) in the notebook. **Synthetic validation** completed in local CPU/CUDA and Docker CPU/CUDA. **Actual dataset runtime validation** completed on **Local CUDA only** (2026-12-02), accepted at report level. No actual extension runtime validation on Local CPU or Docker. **NB-41** and **NB-42** are ACCEPTED. See [Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda) and [Remaining validation](#remaining-validation) |
-| Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PARTIAL.** The 07-A Evaluation Foundation is implemented and validated on synthetic data only (see [Evaluation Foundation (07-A)](#evaluation-foundation-07-a)); no actual dataset run. Subsections 07.01–07.10 are **PLANNED** (not implemented, not executed). Protected test evaluation has not been performed |
+| Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PARTIAL.** The 07-A Evaluation Foundation is **accepted and closed** (independent review of commit `d162185`). The 07-B Learning Diagnostics (07.01–07.03, V16 and V18) are **implemented** with targeted synthetic validation only (see [Learning Diagnostics (07-B)](#learning-diagnostics-07-b)); no actual dataset run, no integrated runtime evidence. Subsections 07.04–07.10 are **PLANNED** (not implemented, not executed). Protected test evaluation has not been performed |
 | Conventional ML baselines and experimental ML-versus-DL comparison | **Removed from scope** by the curriculum revision |
 | Model results, training times, CPU/CUDA training comparisons | **Section 06 epoch-level losses, training and validation accuracy and single-run timings only** (the 2026-12-01 pipeline evidence and the 2026-12-02 metric-history runtime evidence, Local CUDA, instrumented). No classification metric beyond the epoch accuracy, no test result and no CPU/GPU benchmark exists |
 
@@ -1286,9 +1286,11 @@ or the protected test evaluation.
 
 ### Section 07 — Neural Network Evaluation & Learning Diagnostics
 
-**Status: PARTIAL.** Only the [07-A Evaluation Foundation](#evaluation-foundation-07-a) (a
-preliminary engineering checkpoint before subsection 07.01) is implemented, with synthetic
-validation only. Subsections 07.01–07.10 below are **PLANNED: not implemented, not executed**.
+**Status: PARTIAL.** The [07-A Evaluation Foundation](#evaluation-foundation-07-a) (a
+preliminary engineering checkpoint before subsection 07.01) is accepted and closed. Subsections
+07.01–07.03 are **IMPLEMENTED** as the [07-B Learning Diagnostics](#learning-diagnostics-07-b)
+with targeted synthetic validation only. Subsections 07.04–07.10 below are **PLANNED: not
+implemented, not executed**.
 
 - **Duration:** 25 minutes (instructor-guided). Subsection 07.08 is supporting
   independent-study material outside these 25 minutes.
@@ -1323,9 +1325,9 @@ validation only. Subsections 07.01–07.10 below are **PLANNED: not implemented,
   meaning; probability calibration (supporting); protected test evaluation. Policies are
   defined in [Model Evaluation Strategy](#model-evaluation-strategy).
 - **Mathematical scope:** M5 and M9–M11.
-- **Planned visualizations:** V16 fixed-state loss and accuracy curves; V14 (reused) as the
-  online loss diagnostic; V18 conceptual learning patterns; V15 confusion matrix, ROC curve and
-  Precision–Recall curve; V19 reliability diagram (supporting).
+- **Visualizations:** V16 fixed-state loss and accuracy curves and V18 conceptual learning
+  patterns are implemented (07-B); V14 is reused as the online loss diagnostic. **Planned:** V15
+  confusion matrix, ROC curve and Precision–Recall curve; V19 reliability diagram (supporting).
 - **Expected learning evidence:** a written conclusion that cites actual validation and final
   test results and their limitations.
 - **Student checkpoint:** diagnose the learning behavior from the recorded histories, citing
@@ -1572,6 +1574,102 @@ Remaining limitations: the correction was validated on synthetic data and Local 
 no actual dataset, CUDA or Docker evidence for it; F-EF-002 remains **PARTIALLY RESOLVED** and
 F-EF-006 remains **DEFERRED TO 07-E**; NB-41 and NB-42 acceptance is unchanged and NB-44 final
 acceptance remains pending until a post-commit source review. Section 07 is not complete.
+
+#### Learning Diagnostics (07-B)
+
+**Status: IMPLEMENTED in the notebook; targeted synthetic validation only. No integrated notebook
+runtime, no actual dataset run, no protected test evaluation.** Section 07-A was accepted and
+closed after the independent review of commit `d162185`. 07-B implements subsections 07.01–07.03
+(2 + 3 + 3 minutes, unchanged), the figures **V16** (fixed-state loss and accuracy learning
+curves) and **V18** (four conceptual patterns), and reuses **V14**. The scope statements of the
+07-A subsection above describe what 07-A itself does not implement. Section 07 is not complete,
+and 07-B is not independently accepted before the post-commit source review.
+
+**Notebook cells.** Eight cells were appended after the last Section 07-A cell (`s07-01-history`,
+`s07-01-history-code`, `s07-01-summary-code`, `s07-02-curves`, `s07-02-curves-code`,
+`s07-03-generalization`, `s07-03-patterns-code`, `s07-03-interpretation`): 243 cells in total,
+140 Markdown and 103 code. The first 235 cells (Sections 00–06 and 07-A) are unchanged; there are
+no outputs and no execution counts. The functions use the `s07_` prefix and the existing
+`S07EvaluationError`; Section 06 and 07-A code is not modified, and no dependency is added.
+
+**Verified context consumption.** Every cell that shows actual results calls the existing 07-A
+guard `s07_require_ready_context()` immediately before consuming the history and uses only the
+`training_history` of the context it returns, never `s06_history`, `s06_main_run["history"]`,
+`s06_handoff["main_training_history"]` or an earlier cell's variables. The guard result is held
+in a function-local variable; the published `s07_context` is never assigned or modified. Derived
+results live in one dictionary, `s07_diagnostics`, stamped with the context id and the history
+fingerprint they came from; a failed guard, or a newer context, withdraws everything derived from
+an earlier one, and every table and figure prints that provenance. A missing or stale context
+stops the cell before anything is published. Python cannot withdraw outputs that Jupyter has
+already rendered; the provenance line identifies them. The Section 06 V14 cell reads the
+unverified Section 06 history, is unchanged, and is therefore not fresh 07-B evidence.
+
+**History table and summary.** `s07_build_history_table()` returns an independent six-column
+table (`epoch`, `train_loss`, `train_eval_loss`, `validation_loss`, `train_accuracy`,
+`validation_accuracy`) from a history that satisfies the 07-A eleven-field contract (it reuses
+`s07_history_digest()` and `s07_history_strict_check()`, and additionally requires finite
+metrics and accuracies within `[0, 1]`); order, precision and the source history are preserved,
+and nothing is sorted, filled or repaired. `s07_summarize_history()` reports, per series, the
+first (epoch 1, after the first training epoch, not an untrained baseline) and final value and
+the signed absolute change; for losses `relative_reduction_pct = (first − final) / first × 100`
+(negative when the loss increased; undefined with an explicit reason when the first loss is
+zero); for accuracies `accuracy_change_pp = (final − first) × 100` in percentage points. The
+online `train_loss` is summarized in a separately labeled row.
+
+**Generalization gaps and the minimum validation loss.** `loss_gap = validation_loss −
+train_eval_loss` and `accuracy_gap_pp = (train_accuracy − validation_accuracy) × 100`, per epoch
+and as the final value, both fixed-state, signed and never clamped; the online loss is not used.
+The minimum validation loss and its epoch (the earliest epoch on an exact tie) are a historical
+diagnostic only: they never select a candidate, restore a checkpoint or stop training, and the
+candidate remains the final epoch of the main configured run.
+
+**Figures.** V16 is one figure with two panels, drawn from the verified main-run history only: the
+fixed-state training and validation loss (`train_eval_loss`, `validation_loss`) and the accuracy
+(`train_accuracy`, `validation_accuracy`, axis `[0, 1]`), with the actual epochs only, no
+smoothing, interpolation, fit, best-epoch marker, online loss, experiment series or test curve.
+V18 is a separate 2 × 2 figure of deterministic mathematical curves (healthy learning, potential
+underfitting, potential overfitting, optimization instability) without model, metric values or
+numeric ticks and with the disclaimer *Conceptual illustrations — not measured model results*;
+it does not use the evaluation context. The Markdown reads the curves as observations first and
+possible explanations second; there is no automatic diagnosis, no threshold and no new
+acceptance gate, and the 07.10 checkpoint is unchanged.
+
+**Validation methodology and strict execution budget.** The milestone was validated without any
+model execution. *Unit level (U):* pure functions on deterministic history fixtures with
+independently derived exact arithmetic (10 scenarios). *Visualization level (V):* exact plotted
+data, labels, legends, limits and the conceptual disclaimer of the figure objects, plus rendered
+synthetic images inspected for readability (7 scenarios). *Isolated caller integration (G):* the
+real cell sources executed with a test double in place of the guard, which validates the callers
+only and **not** the real 07-A guard (7 scenarios). All 24 scenarios passed. Five plausible
+regressions were checked as six targeted mutants (loss gap from the online loss; V16 from the
+online loss; reversed accuracy-gap direction; missing percentage-point conversion in the accuracy
+change and in the accuracy gap; missing guard call with a stale history): all six were detected
+by an arithmetic, figure-data or call-count assertion, none by an error message alone. The
+observed counts of the prohibited operations are all **zero**: Section 06 executions, model
+trainings, forward calls, optimizer updates, backward calls, foundation preparations, dataset
+accesses, dataset file hashes, CUDA runs and Docker runs; the validation process never imported
+`torch` or the project package. The validation harness itself ran three times because of two
+harness and candidate defects found during the work, which the evidence archive documents (the
+first run is retained unchanged).
+
+| Criterion group | Evidence level | Status |
+|---|---|---|
+| LD-01, LD-02 (verified context required, missing or stale context rejected) | G, S | PASS in the targeted scope |
+| LD-03 to LD-10 (ordered and unchanged history, first and final values, loss and accuracy changes, gaps, minimum epoch) | U | PASS |
+| LD-11 (V14 reused and interpreted) | S | PASS |
+| LD-12, LD-13 (V16 series), LD-14 (V18 patterns), LD-15 (separation) | V, G | PASS |
+| LD-16 (no unsupported diagnostic claims), LD-17 (no training or inference), LD-18 (235 cells preserved) | S, counters | PASS |
+| Integrated runtime (I) | none authorized | **NOT TESTED** |
+
+**Limitations and deferred validation.** There is no integrated runtime evidence: the real 07-A
+guard, the real Section 06 history and a rendering from an actual run were not exercised, and
+this validation does not replace them. NB-43 has implementation and targeted synthetic evidence
+and is **not** accepted; NB-33 and NB-44 receive supporting evidence only; no new final NB
+acceptance is assigned, and the NB-41 and NB-42 acceptance is unchanged. F-EF-002 remains
+**PARTIALLY RESOLVED** and F-EF-006 **DEFERRED TO 07-E**. Two further findings of the earlier
+engineering reviews, **F-EF-010** (a documented process deviation) and **F-EF-011** (a deferred
+validation efficiency improvement), had not been documented in this repository before; they are
+recorded here by their review classification only.
 
 ### Section 08 — CNN, RNN, LSTM & Transformer Overview
 
@@ -2183,7 +2281,7 @@ unchanged. The relabeled figure was rendered on synthetic data only, not on the 
 at the time of that step. On 2026-12-02 it was rendered from the actual Local CUDA runtime
 results and archived outside the repository (see
 [Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda)).
-**V15–V19 are planned** and do not exist yet. *Conceptual* figures are illustrations and must be
+**V16 and V18 were implemented by 07-B; V15 and V19 are planned** and do not exist yet. *Conceptual* figures are illustrations and must be
 labeled as such. *Result* figures may be created only from real executed results.
 **Core** figures are shown during the session; **Supporting** figures may be shown briefly or
 left for independent study.
@@ -2419,7 +2517,8 @@ and by an independent source-level review. The runtime report's own criteria RV-
 reported as 26 PASS, 0 FAIL, 0 BLOCKED and 0 NOT TESTED at criterion level; the verification
 limits documented there (exact threshold equality and alternative thresholds on real data,
 label correctness, Local CPU and Docker) remain. NB-27–NB-30, NB-32, NB-33 and NB-43–NB-47 are
-not started. The NB-26 evidence covers the loss curves of the pipeline without the metric
+not accepted (NB-43 now has implementation and targeted synthetic evidence from 07-B, see the
+note below). The NB-26 evidence covers the loss curves of the pipeline without the metric
 history and is not evidence for NB-43. Apart from NB-41 and NB-42, none of this is a final
 evaluation.
 
@@ -2531,9 +2630,10 @@ implementation and validation checkpoint before the next one starts.
 | 06 extension | Actual dataset runtime validation (Local CUDA only) | **ACCEPTED** — report-level evidence |
 | 06 extension | NB-41 and NB-42 | **ACCEPTED** |
 | 06 extension | Runtime evidence and documentation synchronization (2026-12-02) | **ACCEPTED** — after the independent source-level review of commit `fe7bd00` |
-| 07-A | Evaluation Foundation (preliminary engineering checkpoint) | **IMPLEMENTED** — synthetic validation only; engineering review pending |
-| 07-B to 07-F | Remaining Section 07 milestones (subsections 07.01–07.10) | Planned |
-| 07 | Neural Network Evaluation & Learning Diagnostics | Partial: only 07-A is implemented; 07.01–07.10 are planned |
+| 07-A | Evaluation Foundation (preliminary engineering checkpoint) | **ACCEPTED AND CLOSED** — independent review of commit `d162185`; F-EF-007, F-EF-008 and F-EF-009 resolved |
+| 07-B | Learning Diagnostics (07.01–07.03, V16, V18) | **IMPLEMENTED** — targeted synthetic validation only (no integrated runtime evidence); post-commit source review pending |
+| 07-C to 07-F | Remaining Section 07 milestones (subsections 07.04–07.10) | Planned |
+| 07 | Neural Network Evaluation & Learning Diagnostics | Partial: 07-A and 07-B are in the notebook; 07.04–07.10 are planned |
 | 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
 
 Section 07 depends on the Section 06 extension. Each implementation step needs its own
@@ -2542,9 +2642,9 @@ synchronized with this contract on 2026-12-01, and the Section 06 metric history
 implemented the same day and validated on synthetic data. It was validated on the real dataset
 (Local CUDA only) on 2026-12-02. The
 [known differences](#known-differences-outside-this-document) are resolved or kept for a
-documented reason. Of Section 07 only the 07-A foundation is implemented; subsections
-07.01–07.10, V16, V18 and V19 are not implemented, protected test evaluation has not been
-performed, and LAB01 as a whole is not complete.
+documented reason. Of Section 07 the 07-A foundation and the 07-B learning diagnostics
+(07.01–07.03, V16, V18) are implemented; subsections 07.04–07.10, V15 and V19 are not,
+protected test evaluation has not been performed, and LAB01 as a whole is not complete.
 
 ### Open Decisions for Notebook Implementation
 
@@ -2640,6 +2740,7 @@ document defines the future work.
 | Notebook `s06-08-curves`, `s06-08-v14-code` | V14 text, title and legend do not identify the training curve as online loss | Resolved |
 | Notebook `s06-handoff` | Describes handoff fields in terms of baselines | Resolved |
 | Notebook `s06-summary` | Names the earlier Section 07 and its baselines | Resolved |
+| Notebook `s07-overview` and `s07a-checkpoint` | Say that 07.01–07.10 are not implemented, which is no longer true for 07.01–07.03 after 07-B | Kept: appended 07-A cells are protected; the appended cell `s07-01-history` states that 07-B added 07.01, 07.02 and 07.03 |
 | Notebook `s06-summary` (the "Next" note) | Says Section 07 is planned and not yet in the notebook, which is no longer fully true after 07-A | Kept: Section 06 cells are not modified; the appended cell `s07-overview` states that only the 07-A foundation exists and 07.01–07.10 do not |
 | [`config/settings.yaml`](../../config/settings.yaml), `lab01.evaluation` comment | Says to select alternative thresholds on validation data; the revised policy selects no threshold | Resolved (comment only) |
 | [Root README](../../README.md), dataset limitations | Refers to LAB01 model comparisons | Resolved |
@@ -2773,3 +2874,23 @@ F-EF-009); see the integrity correction in the [Evaluation Foundation
 - **Unchanged:** F-EF-002 PARTIALLY RESOLVED, F-EF-006 DEFERRED TO 07-E, NB-41 and NB-42 ACCEPTED,
   NB-44 final acceptance pending; no Section 07-B or later milestone, no protected test
   inference or lifecycle, and no change to Sections 00–06.
+
+### 2026-12-02 — Section 07-B learning diagnostics
+
+Implementation of the [Learning Diagnostics (07-B)](#learning-diagnostics-07-b) after the
+independent review of commit `d162185`, which accepted and closed Section 07-A (F-EF-007,
+F-EF-008 and F-EF-009 resolved).
+
+- **Notebook:** eight cells were appended (subsections 07.01–07.03, V16, V18; V14 reused); the
+  first 235 cells are unchanged, the notebook holds 243 cells and no outputs, and
+  `s06_training_authorized` remains `False`.
+- **This document:** the status statements, the 07-B subsection, the roadmap, one known
+  difference (the protected `s07-overview` and `s07a-checkpoint` texts) and the recording of
+  F-EF-010 and F-EF-011 by classification. The curriculum, durations and acceptance criterion
+  definitions are unchanged.
+- **Validation:** targeted synthetic unit, figure and isolated caller tests plus six targeted
+  mutants, with no model, no Section 06 execution and no foundation preparation; no integrated
+  runtime evidence. The evidence archive is separate from the earlier archives.
+- **Unchanged:** F-EF-002 PARTIALLY RESOLVED, F-EF-006 DEFERRED TO 07-E, NB-41 and NB-42
+  ACCEPTED, NB-43 and NB-44 not accepted; no subsection 07.04 or later, no V15 or V19, no
+  protected test evaluation, no candidate selection and no change to Sections 00–06 or 07-A.
