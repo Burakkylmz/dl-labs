@@ -16,11 +16,11 @@
 | Section 06 — Building a Neural Network with PyTorch | **Implemented.** Applied training validated on local CUDA, Docker CPU and Docker CUDA under a project-owner declaration; **blocked by default** by an authorization gate (see its [implementation status](#section-06--building-a-neural-network-with-pytorch)) |
 | Sections 07–08 | **Pending.** Not in the notebook yet |
 | Curriculum revision for Section 07 (2026-12-01) | **Documentation only** (see the [Curriculum Revision Log](#curriculum-revision-log)) |
-| Curriculum synchronization (2026-12-01) | Notebook text, one code comment and the V14 title and legend labels, the root README and a configuration comment follow the revision. The notebook was **not re-executed**. Remaining differences are listed [here](#known-differences-outside-this-document) |
-| Section 06 extension — fixed-state metric history | **PLANNED.** Not implemented, not executed |
+| Curriculum synchronization (2026-12-01) | Notebook text, one code comment and the V14 title and legend labels, the root README and a configuration comment follow the revision. The synchronization itself executed no notebook. Remaining differences are listed [here](#known-differences-outside-this-document) |
+| Section 06 extension — fixed-state metric history | **Implemented** (2026-12-01) in the notebook; **validated on synthetic data only**, in local CPU/CUDA and Docker CPU/CUDA. No real-dataset run: see [Remaining validation](#remaining-validation) |
 | Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PLANNED.** Not implemented, not executed |
 | Conventional ML baselines and experimental ML-versus-DL comparison | **Removed from scope** by the curriculum revision |
-| Model results, training times, CPU/CUDA training comparisons | **Section 06 training and validation losses and single-run timings only.** No classification metric, test result or CPU/GPU benchmark exists |
+| Model results, training times, CPU/CUDA training comparisons | **Section 06 training and validation losses and single-run timings only.** No real-data accuracy or other classification metric, test result or CPU/GPU benchmark exists |
 
 Dataset facts in this document were observed during dataset qualification. Apart from the
 Section 06 training evidence, statements about model behavior are plans, not observations.
@@ -291,9 +291,9 @@ from the shape of the preprocessed training matrix.
 ## Notebook Section Architecture
 
 Notebook: [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb).
-It currently contains **Sections 00–06**; the contracts for Sections 07–08 and the
-[Section 06 metric history extension](#planned-extension-fixed-state-metric-history) are
-plans.
+It currently contains **Sections 00–06**; the contracts for Sections 07–08 are plans. The
+[Section 06 metric history](#fixed-state-metric-history) is implemented and validated on
+synthetic data only.
 
 Each section contract below defines the same items. Formulas are numbered M1–M11 in
 [Mathematical Foundations](#mathematical-foundations). Visualizations are listed with their
@@ -707,7 +707,9 @@ priority in the [Visualization Plan](#visualization-plan).
   `BCEWithLogitsLoss(reduction="mean")`, with no fallback for other values. Gradients are
   checked before every optimizer step, validation runs in `eval()` and `inference_mode()` and
   is checked not to change parameters, and epoch losses are sample-weighted. Training loss is
-  accumulated during the epoch; validation loss is computed after it.
+  accumulated during the epoch; validation loss is computed after it. The
+  [fixed-state metric history](#fixed-state-metric-history) adds training evaluation loss and
+  accuracy and validation accuracy, measured after the training phase on the same fixed state.
 - **Candidate policy:** the **final epoch** of the main configured run, declared before
   results; no best-epoch selection and no early stopping. `s06_train_one_epoch()` refuses to
   update the published candidate's parameters, also through a wrapper module, a submodule or
@@ -731,7 +733,8 @@ priority in the [Visualization Plan](#visualization-plan).
   (independent CPU copies), history, separate timing values, device, candidate rule, test
   status and `section_06_status`. The handoff cell first checks authorization, then requires a
   published experiment outcome and verifies that the split, preprocessor state, data content,
-  initial state and candidate belong to the main run. It is `READY` only after every check;
+  initial state and candidate belong to the main run, and that the metric history is complete
+  and consistent. It is `READY` only after every check;
   nothing is saved to disk.
   - `READY` exists **only in that kernel**. Section 07 needs a new authorized run that recreates
     it.
@@ -873,8 +876,9 @@ evidence**.
 - Section 07 must re-verify the handoff before use; no consumer-side check exists yet.
 - Run All with the default flag still runs the split and the preprocessing fit on the dataset
   before it stops; the gate blocks training only.
-- One split, one seed and one machine. No classification metric exists yet, and the history
-  holds neither accuracy nor a fixed-state training loss.
+- One split, one seed and one machine. No classification metric exists beyond the epoch
+  accuracy, and the [fixed-state metric history](#fixed-state-metric-history) has no real-data
+  evidence yet.
 - Execution used `nbclient` in fresh kernels. JupyterLab and GitHub rendering were not checked,
   and the 25-minute duration has not been timed.
 - **Thread policy:** `runtime.num_threads` sets PyTorch intra-op threads through
@@ -883,16 +887,18 @@ evidence**.
   (awareness). LO-20's "run" part requires the learner to have their own authorization. No
   learner evidence has been collected.
 
-#### Planned extension: fixed-state metric history
+#### Fixed-state metric history
 
-**Status: PLANNED. Not implemented, not executed.** It is a minimum-scope extension of the
-existing training pipeline that Section 07 depends on. All Section 06 evidence above was
-produced **without** it and is not evidence for it. This includes the recorded losses,
-timings, repeatability results and the `DataLoader` and forward-pass counts.
+**Status: IMPLEMENTED in the notebook (2026-12-01); validated on synthetic data only.** It is a
+minimum-scope extension of the existing training pipeline that Section 07 depends on. No
+real-dataset run was made with it, so there is no real-data evidence for it yet (see
+[Remaining validation](#remaining-validation)). All Section 06 evidence above, including the
+recorded losses, timings, repeatability results and the `DataLoader` and forward-pass counts,
+was produced **without** it and is not evidence for it.
 
 The existing `train_loss` keeps its **online** semantics: the sample-weighted loss accumulated
 during the epoch, each batch measured before its own update. `validation_loss` keeps its
-meaning. Each epoch history row gains four fields:
+meaning. Each epoch history row keeps its original seven fields and gains four fields:
 
 | New field | Meaning |
 |---|---|
@@ -931,17 +937,161 @@ a train–validation gap. This architecture has no Dropout or BatchNorm, so in t
 difference does not come from training versus evaluation mode but from the parameters changing
 during the epoch.
 
-**Planned verification:**
+**Implementation (cells in Section 06):**
 
-- **Non-interference:** in the same environment and session, run the pipeline with and without
-  the extension under the same configuration. The per-epoch training sample order must be
-  identical. `train_loss`, `validation_loss` and final parameters must agree within a
-  tolerance declared **before** the runs. Previously recorded values are not the reference.
-- Evaluation leaves the training sampler's generator state, the parameters, the gradients and
-  the optimizer state unchanged.
-- Loss and accuracy values are checked against an independent computation.
-- Data loader usage and the absence of test inference are established again with new
-  evidence.
+- `s06_evaluate_one_epoch()` replaces `s06_validate_one_epoch()`. One forward pass per batch
+  yields the sample-weighted loss and the per-sample accuracy; it returns plain Python floats.
+  It rejects a threshold outside `(0, 1)`, a prediction shape different from the `(B, 1)`
+  targets (a `(B,)` comparison would broadcast to `(B, B)`) and an evaluation that does not
+  cover every sample.
+- `s06_build_train_evaluation_loader()` builds the separate loader: the existing training
+  tensors, `shuffle=False`, `drop_last=False`, the configured batch size and worker policy, and
+  **its own seeded CPU generator**. This matters: in the installed PyTorch, iterating a
+  `DataLoader` draws a base seed from its generator on every `iter()`, from the global random
+  state when there is none, **even without shuffling**.
+- Epoch order: training phase, model state snapshot, training evaluation, validation
+  evaluation, comparison of the state after both evaluations with the snapshot, history row.
+  No optimizer update happens between the two evaluations.
+- `s06_decision_threshold` is read from `lab01.evaluation.decision_threshold`.
+- `s06_check_history()` rejects a malformed history: epoch count and order, required fields,
+  finite plain Python numbers (no tensors or booleans), non-negative losses and durations,
+  accuracies within `[0, 1]` that are whole-sample fractions, optimizer step counts and
+  consistent timing totals. The main correctness cell, the controlled experiment and the
+  handoff cell call it, so a malformed history never becomes a `READY` handoff.
+- The run records `train_evaluation_time_s` separately; `fit_time_s` stays the sum of the
+  training phases only. The handoff carries `train_evaluation_time_s` and the extended history.
+- The controlled experiment produces the same history schema. Its results table now labels
+  `Final online training loss` and shows the fixed-state loss and accuracy values on separate
+  rows. The V14 annotation and printed labels use the online and end-of-epoch terminology.
+
+#### Synthetic validation of the metric history
+
+**Scope: synthetic data only.** The real dataset was not opened, hashed or used; local kernels
+ran with an audit hook that rejects any access to the real data directory, and the Docker
+containers did not mount it. The fixture is a disposable 600-row table with **random labels**,
+so the model stays near chance level: it exercises the code path, **not** model quality. The
+accuracy and loss values of these runs are not results. Authorization was enabled only in
+in-memory notebook copies; the committed default is `False`.
+
+| Environment | PyTorch | Baseline vs extension | Metric unit checks | Regression |
+|---|---|---|---|---|
+| Local CPU | 2.14.1+cu126 | bit-identical, max abs diff 0.0 | 95, 0 failed | 63 scenarios, 304 checks, 0 failed |
+| Local CUDA | 2.14.1+cu126 | bit-identical, max abs diff 0.0 | 96, 0 failed | 63 scenarios, 304 checks, 0 failed |
+| Docker CPU | 2.14.1+cpu | bit-identical, max abs diff 0.0 | 95, 0 failed | 63 scenarios, 304 checks, 0 failed |
+| Docker CUDA | 2.14.1+cu126 | bit-identical, max abs diff 0.0 | 96, 0 failed | 63 scenarios, 304 checks, 0 failed |
+
+- **Baseline versus extension:** the notebook of commit `e74e08c` and the extended notebook ran
+  in separate fresh kernels on the same fixture, configuration and hardware. The tolerance
+  (`1e-6`, maximum absolute difference) was fixed before the runs and never changed. The
+  fixture matrices, split positions, initial parameters, architecture, batch counts, training
+  sample order at every epoch, optimizer update counts, the training generator state and the
+  global Python, NumPy and PyTorch random states at every epoch entry were identical. The
+  online training loss, the validation loss and the final parameters of the main run and of
+  the controlled experiment were bit-identical. The extension adds exactly the evaluation
+  forwards (280 over the two runs) and no backward pass or optimizer step.
+- **Non-interference** (instrumented run, 80 evaluation calls per environment): parameters,
+  buffers, gradients, optimizer state, the training generator state and the global random
+  states (and the CUDA random state in CUDA runs) were unchanged around every call, no
+  optimizer step or backward pass happened, and every evaluation forward ran in evaluation
+  mode and inference mode. Training and validation evaluation of an epoch measured an
+  identical model state, and the state advanced between epochs. A CPU run did not create a
+  CUDA context. Instrumented and uninstrumented runs were bit-identical.
+- **Independent recomputation:** every epoch's own state snapshot was evaluated again with a
+  float64 NumPy forward pass. The loss differed by at most `7.2e-8`, and the correct-prediction
+  counts were equal in every call. The near-chance fixture put some probabilities within
+  `1e-5` of the threshold (12 of 80 calls per environment, minimum margin `7.5e-8`); under the
+  rule declared before the runs, exactness is not claimed for those calls, although the counts
+  matched. The threshold semantics are established by the controlled fixtures below.
+- **Controlled metric fixtures** (expected values computed independently): perfect, all-wrong
+  and mixed predictions; a probability exactly equal to the threshold; thresholds `0.5`, `0.3`
+  and `0.8`; batch size 1; an unequal final batch with sample-weighted loss and accuracy that
+  differ from the unweighted batch means; invalid target shape, dtype and values; non-finite
+  logits and loss; an incomplete loader; no gradient, optimizer, parameter, buffer or random
+  state change; a loader that owns its generator and a control showing that a generator-less
+  unshuffled loader does consume the global random state.
+- **Configured threshold:** a run with `decision_threshold: 0.3` in the disposable
+  configuration changed the accuracies, left the training numerics unchanged and matched the
+  independent counts in all four environments.
+- **Test isolation:** only the train and validation tensor datasets were created and every
+  `DataLoader` used one of them. The following numbers are different measurements and are not
+  interchangeable; each was identical in all four environments:
+  - **510 unique dataset positions** were fetched (420 training and 90 validation) out of the
+    600 fixture positions. This counts distinct positions, not fetches. **Zero** of the 90
+    test positions were fetched.
+  - **37,200 total sample fetches** during training and evaluation (16,800 training, 16,800
+    training evaluation and 3,600 validation, summed over both runs and all epochs). This
+    total is derived from the per-call index counts in the instrumented reports;
+    `summary_all.json` does not store it.
+  - **640 training and evaluation forward calls** (280 training batches, 280 training
+    evaluation batches and 80 validation batches), each attributed to a loader call. No
+    forward was unattributed after training started.
+  - **2 additional pre-run smoke-test forwards** (06.05), giving **642 total forward calls**.
+  - The two smoke-test inputs were verified by **source inspection** (the cell forwards only
+    rows `[:size]` of the training tensor), **not** by partition-level harness
+    instrumentation: the harness counts these two forwards but does not map their inputs to
+    partitions.
+- **Regression:** the authorization gate (F-001), the run lifecycle (F-004), handoff
+  authorization (F-005), experiment publication (F-006), published candidate protection
+  (F-007), data state, non-finite gradients and sample-weighted loss scenarios pass in the new
+  code. Twelve new scenarios show that a malformed metric history is neither published as a
+  controlled experiment outcome nor becomes a `READY` handoff, with a positive control.
+- **Regression evidence limitations:** the F-006 and AC-66 regression expectations were
+  **updated after the extension was implemented**, and these adjustments were **not
+  preregistered**. Only the numerical tolerances were preregistered separately
+  (`PREREGISTERED.json`, written before the runs).
+  - F-006, "optimizer steps" case: the expected failure changed from `AssertionError` to
+    `S06TrainingError` (the message must name the optimizer step count), because the new
+    history check now runs first in the experiment cell. The old `assert` is still present
+    after it.
+  - AC-66: recorded forward calls are now split by call position (training, training
+    evaluation, validation) instead of by the train-mode flag, because the training
+    evaluation runs in evaluation mode. A separate check asserts that only the online phase
+    runs in train mode.
+  - According to the available regression evidence, the original engineering invariants remain
+    protected: the unchanged invariant assertions (outcome not published, previous handoff not
+    `READY`, handoff cell refuses) pass in all four environments, the original suite passed on
+    the previous notebook (51 scenarios, 264 checks), and the weakened-code controls for F-006
+    and AC-66 were detected (local environment only).
+  - The original failure log from running the pre-extension regression suite against the
+    extended notebook is **unavailable**. The reason for each adjustment comes from comparing
+    the two test files with the code; it was **not independently verified** against that log.
+- **Mutation testing** (disposable copies only). Two separate campaigns were run, **locally
+  only** (local CPU); they were **not** repeated in local CUDA, Docker CPU or Docker CUDA. The
+  unmutated local CPU control passed all 95 unit checks. The campaigns must not be summarized
+  as 100% detection: the unit-level campaign detected every mutant, the end-to-end campaign
+  did not.
+  - **Unit-level mutation testing: 8 of 8 detected.** The mutants were unweighted batch
+    accuracy, a hardcoded threshold, `>` instead of `>=`, a wrong target broadcast, a shared
+    training generator, a generator-less evaluation loader, a skipped `eval()` and a skipped
+    `inference_mode`.
+  - **End-to-end synthetic mutation testing: 10 of 11 detected.** The eleven mutants were the
+    eight above plus an extra optimizer update during evaluation, a missing history field and
+    a forwarded test partition. **The `>` instead of `>=` mutant was not detected by the
+    end-to-end synthetic run.** The end-to-end fixture contained no probability exactly equal
+    to the decision threshold (smallest distance between a probability and the threshold:
+    `7.6e-8`), so `>` and `>=` produced identical predictions.
+  - **The `>` mutant was detected by the unit-level fixtures S04, S05 and S07, with four
+    failed checks.** These fixtures contain a probability exactly equal to the threshold
+    (logit 0.0 at threshold 0.5, and a float32 probability used as its own threshold): S04
+    expected 0.75 and observed 0.25 (two checks), S05 and S07 expected 0.6 and observed 0.4.
+- **Across environments** (measured, no threshold): losses differed by at most `6e-8` and the
+  accuracies were identical.
+- **Timing:** the new durations are separate fields. The synthetic runs are tiny, so their
+  timings are not benchmarks. Validation durations now include the accuracy count and are not
+  comparable with earlier ones.
+- **V14:** the relabeled figure was rendered on synthetic data and checked visually. The figure
+  was not generated from the real dataset.
+
+#### Remaining validation
+
+- **No real-dataset run** has been made with the extension. The applied training evidence
+  above predates it, and the figures, timings and forward counts there do not describe the new
+  code.
+- Before a real-data run, the scope of the owner declaration must be confirmed again for fresh
+  training with the extension (see [Open Decisions](#open-decisions-for-notebook-implementation)).
+  The default stays `s06_training_authorized = False`.
+- Acceptance of NB-41 and NB-42 needs that real-data validation; the synthetic evidence above
+  is partial.
 
 ### Section 07 — Neural Network Evaluation & Learning Diagnostics
 
@@ -953,7 +1103,7 @@ during the epoch.
   generalization. No conventional ML estimator is trained, and no models are compared or
   selected.
 - **Learning objectives:** LO-23, LO-24.
-- **Prerequisites:** the [metric history extension](#planned-extension-fixed-state-metric-history)
+- **Prerequisites:** the [metric history extension](#fixed-state-metric-history)
   and a fresh, authorized Section 06 run in the same kernel.
 
 | Subsection | Topic | Duration | Evidence used |
@@ -1118,8 +1268,8 @@ $$
 The simple form `p − y` results from combining Binary Cross-Entropy **with** the sigmoid: the
 factor `p(1 − p)` cancels. It is not a general derivative for every loss and activation.
 
-M9–M11 belong to the planned Section 06 extension and Section 07. None of them is implemented
-in the notebook yet.
+M9 is implemented in the Section 06 metric history (validated on synthetic data only). M10 and
+M11 belong to Section 07 and are not implemented in the notebook yet.
 
 **M9 — Sample-weighted loss and accuracy** of a partition with `N` samples, evaluated in
 batches `k` of size `n_k` with batch mean loss `L_k`, on one fixed model state:
@@ -1194,7 +1344,7 @@ Tensor Conversion & DataLoader (training and validation)
         |
 PyTorch MLP Training
   per epoch: online training loss and validation loss
-  per epoch [planned]: fixed-state training/validation loss and accuracy
+  per epoch: fixed-state training/validation loss and accuracy
         |
 Final-Epoch Candidate & In-Memory Handoff
         |
@@ -1371,7 +1521,7 @@ and the controlled learning-rate experiment never replaces it.
 | Online training loss (V14) | Accumulated during the epoch while parameters change | **Optimization diagnostic only** |
 
 The online loss and the fixed-state losses are different measurements
-([why](#planned-extension-fixed-state-metric-history)) and are always labeled as such.
+([why](#fixed-state-metric-history)) and are always labeled as such.
 
 Conceptual illustrations (V18) show healthy learning, potential underfitting, potential
 overfitting and optimization instability. They are labeled *Conceptual*, are kept clearly
@@ -1585,8 +1735,9 @@ figures of synthetic data, mathematical functions or conceptual schematics); V09
 in Section 06 with the shapes of the applied model, and V13 shows executed shapes. **V14 is
 implemented** and was generated from the executed loss history during the 2026-12-01 validation;
 like all outputs, the figure is not committed. Its training curve is the **online** training
-loss. The curriculum synchronization changed its title and legend labels to say so; the
-plotted data is unchanged, and the relabeled figure has not been executed or rendered.
+loss. The curriculum synchronization changed its title and legend labels to say so, and the
+metric tracking step also relabeled the annotation and printed labels; the plotted data is
+unchanged. The relabeled figure was rendered on synthetic data only, not on the real dataset.
 **V15–V19 are planned** and do not exist yet. *Conceptual* figures are illustrations and must be
 labeled as such. *Result* figures may be created only from real executed results.
 **Core** figures are shown during the session; **Supporting** figures may be shown briefly or
@@ -1813,10 +1964,13 @@ dimension), **NB-20** (tensor dtype and shape contracts), **NB-21** (native PyTo
 **NB-22** (raw logits to the loss), **NB-23** (training and validation modes), **NB-24** (real
 parameter updates), **NB-25** (finite loss and gradients) and **NB-26** (loss curves). **NB-31**
 has partial evidence (no test inference through Section 06), and **NB-34** only covers device
-placement, forward agreement and single-run timings; no speedup claim is made. NB-27–NB-30,
-NB-32, NB-33 and NB-41–NB-47 are not started. The NB-26 evidence covers the loss curves of the
-pipeline without the metric history extension and is not evidence for NB-43. None of this is a
-final evaluation.
+placement, forward agreement and single-run timings; no speedup claim is made. **NB-41** and
+**NB-42** have partial evidence from **synthetic data only**: the fixed-state metric history
+and the non-interference of the evaluation (see
+[Synthetic validation](#synthetic-validation-of-the-metric-history)); there is no real-data
+evidence. NB-27–NB-30, NB-32, NB-33 and NB-43–NB-47 are not started. The NB-26 evidence covers
+the loss curves of the pipeline without the metric history and is not evidence for NB-43. None
+of this is a final evaluation.
 
 | ID | Future Notebook Acceptance Criteria |
 |---|---|
@@ -1907,15 +2061,16 @@ implementation and validation checkpoint before the next one starts.
 | 04 | Feedforward, MLP & Forward Propagation | Implemented |
 | 05 | Loss, Gradient Descent & Backpropagation | Implemented |
 | 06 | Building a Neural Network with PyTorch | Implemented; applied training validated under an owner declaration, blocked by default |
-| 06 extension | Fixed-state metric history | Planned |
+| 06 extension | Fixed-state metric history | Implemented; validated on synthetic data only; real-data validation pending |
 | 07 | Neural Network Evaluation & Learning Diagnostics | Planned |
 | 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
 
 Section 07 depends on the Section 06 extension. Each implementation step needs its own
 approval. The curriculum wording of the notebook, root README and configuration comment was
-synchronized with this contract on 2026-12-01; the
-[remaining differences](#known-differences-outside-this-document) are labels in executable
-code. Synchronization implemented none of the planned items.
+synchronized with this contract on 2026-12-01, and the Section 06 metric history was
+implemented the same day and validated on synthetic data only. The
+[known differences](#known-differences-outside-this-document) are resolved or kept for a
+documented reason. Section 07, V16, V18 and V19 are not implemented.
 
 ### Open Decisions for Notebook Implementation
 
@@ -1938,6 +2093,8 @@ configuration changes; the configuration validator rejects unknown keys, so addi
 | MLP state to keep | Final epoch of the main configured run |
 | Training loss reporting | Sample-weighted running loss during the epoch |
 | Thread policy (PyTorch) | `runtime.num_threads` sets PyTorch intra-op threads; Section 06 adds no thread limit for Scikit-learn |
+| Metric history evaluation loader | A separate fixed-order loader that owns its seeded CPU generator |
+| Metric history non-interference tolerance | Same-environment maximum absolute difference `1e-6`, fixed before the runs and not changed |
 
 **Decided for Section 07 (curriculum revision, 2026-12-01):**
 
@@ -1957,12 +2114,10 @@ configuration changes; the configuration validator rejects unknown keys, so addi
 | Topic | Decision needed | Needed by |
 |---|---|---|
 | Dataset use | Verify a basis (license or written permission) for corporate training and redistribution, or choose another dataset. Development validation relied only on an owner declaration | Corporate delivery |
-| Declaration scope | Confirm whether the development validation declaration covers fresh training for the metric history extension and the protected test evaluation, or establish another basis | Before the next real-data run |
-| Non-interference tolerance | The tolerance for comparing the pipeline with and without the extension, declared before the runs | Section 06 extension |
+| Declaration scope | Confirm whether the development validation declaration covers fresh real-data training with the metric history and the protected test evaluation, or establish another basis | Before the next real-data run |
 | Test opt-in mechanism | How the mandatory opt-in is implemented (the requirement itself is decided) | Section 07 implementation |
 | Reliability diagram binning | Binning policy, decided before implementation and before results | Section 07 implementation |
 | Recording final results | How the instructor records and shares the final evaluation results with students; notebook outputs and prediction files are not committed | Section 07 implementation |
-| Remaining labels | Whether to relabel the online loss in the [executable strings still open](#known-differences-outside-this-document) | Section 06 extension |
 
 ## Curriculum Revision Log
 
@@ -2013,8 +2168,8 @@ document defines the future work.
 | Notebook `s06-summary` | Names the earlier Section 07 and its baselines | Resolved |
 | [`config/settings.yaml`](../../config/settings.yaml), `lab01.evaluation` comment | Says to select alternative thresholds on validation data; the revised policy selects no threshold | Resolved (comment only) |
 | [Root README](../../README.md), dataset limitations | Refers to LAB01 model comparisons | Resolved |
-| Notebook `s06-08-v14-code`, figure annotation and printed labels | Say "train", "Training loss change" and "training gap" for the online loss; executable strings outside the synchronization scope. Explained in `s06-08-interpretation` and code comments | **Open** |
-| Notebook `s06-09-experiment-code`, results table | The row "Final training loss" shows the online loss without saying so | **Open** |
+| Notebook `s06-08-v14-code`, figure annotation and printed labels | Say "train", "Training loss change" and "training gap" for the online loss; executable strings outside the synchronization scope | Resolved by the metric tracking step: the annotation and printed labels say online training and end-of-epoch validation, and the difference is no longer called a gap |
+| Notebook `s06-09-experiment-code`, results table | The row "Final training loss" shows the online loss without saying so | Resolved by the metric tracking step: `Final online training loss`, with fixed-state rows added |
 
 ### 2026-12-01 — Curriculum synchronization
 
@@ -2031,5 +2186,24 @@ dataset step was executed for this change.
   partition identity is unverified), the [instructor-led delivery](#instructor-led-delivery)
   policy and the status of the differences above.
 - **Evidence:** the Section 06 applied training evidence of 2026-12-01 was produced with the
-  notebook **before** this synchronization. The synchronized notebook has not been executed,
-  and the recorded evidence is not presented as a validation of this change.
+  notebook **before** this synchronization. At the time of this change the synchronized
+  notebook had not been executed (see the next record), and the recorded evidence is not
+  presented as a validation of this change.
+
+### 2026-12-01 — Section 06 metric tracking
+
+Implementation of the [fixed-state metric history](#fixed-state-metric-history).
+
+- **Notebook:** seventeen Section 06 cells changed (nine code, eight Markdown); none was added
+  or removed, and the first 177 cells are unchanged. The training loop, `s06_train_one_epoch()`,
+  the architecture, the optimizer, the configuration values and the candidate policy are
+  unchanged.
+- **Other files:** the root README configuration note and the `lab01` header comment in
+  `config/settings.yaml` no longer say that evaluation values will be re-evaluated with
+  controlled experiments; the decision threshold is never optimized or selected. Configuration
+  values and schema are unchanged.
+- **Validation:** synthetic data only (see
+  [Synthetic validation](#synthetic-validation-of-the-metric-history)). No real-dataset run, no
+  Section 07, V16, V18 or V19, no conventional ML model and no test evaluation. The governance
+  statuses are unchanged and the committed `s06_training_authorized` is `False`.
+- **Evidence:** the earlier real-data evidence was not used for this extension.

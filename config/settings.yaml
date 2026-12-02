@@ -68,8 +68,9 @@ dataset_integrity:
 
 # --- LAB01 ------------------------------------------------------------------
 # Model, training and evaluation values below are PROVISIONAL EDUCATIONAL
-# DEFAULTS. They are not tuned or experimentally validated and will be
-# re-evaluated with controlled experiments while LAB01 is developed.
+# DEFAULTS. They are not tuned or experimentally validated. Model and training
+# values may be examined in controlled experiments while LAB01 is developed;
+# the decision threshold is never optimized or selected.
 
 lab01:
   # 1 = shipment did NOT reach on time (Late Delivery), the positive class.

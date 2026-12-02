@@ -338,8 +338,9 @@ from src.config_loader import load_config, resolve_project_path
   the dataset. Verification happens in LAB code. Never change an expected hash to make a
   different file pass.
 - **LAB01 model, training and evaluation values are provisional educational defaults**, not
-  tuned or validated hyperparameters. They will be re-evaluated with controlled experiments
-  during LAB01.
+  tuned or validated hyperparameters. Model and training values may be examined in controlled
+  experiments during LAB01. The decision threshold is **never** optimized or selected, and
+  test results are never used to choose it.
 - **`lab01.model`** defines hidden layers only. The input size is derived from the data
   after preprocessing. The output layer emits a single logit. With `bce_with_logits`, the model
   must **not** end with a Sigmoid layer; apply `torch.sigmoid` only to turn logits into
