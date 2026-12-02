@@ -6,7 +6,7 @@
 |---|---|
 | Environment, Docker CPU/CUDA runtimes, configuration, dataset loading and feature contract | **Implemented and validated** in earlier repository steps (see the [root README](../../README.md)) |
 | This document | Curriculum and implementation contract for LAB01 |
-| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–06. The applied training of Section 06 was validated on 2026-12-01 and stays **blocked by default** |
+| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–06. The applied training of Section 06 was validated on 2026-12-01, and its metric history on the real dataset on 2026-12-02 (Local CUDA only). Applied training stays **blocked by default** |
 | Section 00 — Environment & Dataset Readiness | **Implemented** (see its [validation scope](#section-00--environment--dataset-readiness)) |
 | Section 01 — Deep Learning Introduction & ML vs DL | **Implemented** as Markdown only, with V01 and V02 (see its [implementation status](#section-01--deep-learning-introduction--ml-vs-dl)) |
 | Section 02 — Artificial Neurons & Perceptron | **Implemented** with NumPy, Matplotlib and notebook assertions on synthetic data (see its [implementation status](#section-02--artificial-neurons--perceptron)) |
@@ -17,13 +17,14 @@
 | Sections 07–08 | **Pending.** Not in the notebook yet |
 | Curriculum revision for Section 07 (2026-12-01) | **Documentation only** (see the [Curriculum Revision Log](#curriculum-revision-log)) |
 | Curriculum synchronization (2026-12-01) | Notebook text, one code comment and the V14 title and legend labels, the root README and a configuration comment follow the revision. The synchronization itself executed no notebook. Remaining differences are listed [here](#known-differences-outside-this-document) |
-| Section 06 extension — fixed-state metric history | **Implemented** (2026-12-01) in the notebook; **validated on synthetic data only**, in local CPU/CUDA and Docker CPU/CUDA. No real-dataset run: see [Remaining validation](#remaining-validation) |
-| Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PLANNED.** Not implemented, not executed |
+| Section 06 extension — fixed-state metric history | **Implemented** (2026-12-01) in the notebook. **Synthetic validation** completed in local CPU/CUDA and Docker CPU/CUDA. **Actual dataset runtime validation** completed on **Local CUDA only** (2026-12-02), accepted at report level. No actual extension runtime validation on Local CPU or Docker. **NB-41** and **NB-42** are ACCEPTED. See [Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda) and [Remaining validation](#remaining-validation) |
+| Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PLANNED.** Not implemented, not executed. Protected test evaluation has not been performed |
 | Conventional ML baselines and experimental ML-versus-DL comparison | **Removed from scope** by the curriculum revision |
-| Model results, training times, CPU/CUDA training comparisons | **Section 06 training and validation losses and single-run timings only.** No real-data accuracy or other classification metric, test result or CPU/GPU benchmark exists |
+| Model results, training times, CPU/CUDA training comparisons | **Section 06 epoch-level losses, training and validation accuracy and single-run timings only** (the 2026-12-01 pipeline evidence and the 2026-12-02 metric-history runtime evidence, Local CUDA, instrumented). No classification metric beyond the epoch accuracy, no test result and no CPU/GPU benchmark exists |
 
 Dataset facts in this document were observed during dataset qualification. Apart from the
-Section 06 training evidence, statements about model behavior are plans, not observations.
+Section 06 training evidence and the Section 06 metric-history runtime evidence, statements
+about model behavior are plans, not observations.
 
 ## Overview
 
@@ -186,19 +187,27 @@ The file is not in this repository and is not downloaded automatically. Follow
   project owner **declared** a basis for using the dataset for **local and Docker development
   validation only**. The declaration was not independently verified; no license text or written
   permission was reviewed.
+- **Section 06 metric-history validation (2026-12-02):** the project owner declared the use of
+  the dataset for **one** Local CUDA execution of the notebook (one main training run and one
+  controlled learning-rate experiment), as development validation of the metric history. The
+  declaration was not independently verified. It covered **only** that completed execution and
+  has been **consumed**. It is not extended to future training runs, to actual-dataset runtime
+  validation of Section 07, to protected test inference, to corporate training or to
+  redistribution.
 
 | Authorization | Status |
 |---|---|
 | Dataset license | **UNVERIFIED** |
 | Local and Docker development validation | **OWNER-DECLARED** (2026-12-01, not independently verified) |
+| Section 06 metric-history Local CUDA validation (one execution) | **OWNER-DECLARED** (2026-12-02, not independently verified; consumed by the completed execution) |
 | Corporate training authorization | **UNVERIFIED** |
 | Redistribution authorization | **UNVERIFIED** |
 | Applied model training in the committed notebook | **BLOCKED** by default |
 
-The declaration covers only that validation. It does not authorize other users of this
-repository, corporate training or redistribution. It must also not be assumed to cover later
-real-data work: before the next real-data run, in particular fresh training for the planned
-metric history extension and the protected test evaluation, its scope must be confirmed again
+The declarations cover only those validations. They do not authorize other users of this
+repository, corporate training or redistribution. They must also not be assumed to cover later
+real-data work: before any further real-data run, in particular for Section 07 or the
+protected test evaluation, the scope must be confirmed again
 (see [Open Decisions](#open-decisions-for-notebook-implementation)).
 
 **Training authorization gate:** the notebook defines `s06_training_authorized = False` in
@@ -292,8 +301,9 @@ from the shape of the preprocessed training matrix.
 
 Notebook: [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb).
 It currently contains **Sections 00–06**; the contracts for Sections 07–08 are plans. The
-[Section 06 metric history](#fixed-state-metric-history) is implemented and validated on
-synthetic data only.
+[Section 06 metric history](#fixed-state-metric-history) is implemented, validated on
+synthetic data in four environments and, on the real dataset, on Local CUDA only (see
+[Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda)).
 
 Each section contract below defines the same items. Formulas are numbered M1–M11 in
 [Mathematical Foundations](#mathematical-foundations). Visualizations are listed with their
@@ -878,7 +888,8 @@ evidence**.
   before it stops; the gate blocks training only.
 - One split, one seed and one machine. No classification metric exists beyond the epoch
   accuracy, and the [fixed-state metric history](#fixed-state-metric-history) has no real-data
-  evidence yet.
+  evidence yet (the state when this list was written; since 2026-12-02 see
+  [Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda)).
 - Execution used `nbclient` in fresh kernels. JupyterLab and GitHub rendering were not checked,
   and the 25-minute duration has not been timed.
 - **Thread policy:** `runtime.num_threads` sets PyTorch intra-op threads through
@@ -889,12 +900,14 @@ evidence**.
 
 #### Fixed-state metric history
 
-**Status: IMPLEMENTED in the notebook (2026-12-01); validated on synthetic data only.** It is a
-minimum-scope extension of the existing training pipeline that Section 07 depends on. No
-real-dataset run was made with it, so there is no real-data evidence for it yet (see
-[Remaining validation](#remaining-validation)). All Section 06 evidence above, including the
-recorded losses, timings, repeatability results and the `DataLoader` and forward-pass counts,
-was produced **without** it and is not evidence for it.
+**Status: IMPLEMENTED in the notebook (2026-12-01). Synthetic validation completed in four
+environments. Actual dataset runtime validation completed on Local CUDA only (2026-12-02),
+accepted at report level.** It is a minimum-scope extension of the existing training pipeline
+that Section 07 depends on. The synthetic evidence and the actual runtime evidence are kept in
+separate subsections below; no actual extension runtime validation exists on Local CPU or
+Docker (see [Remaining validation](#remaining-validation)). All Section 06 evidence above,
+including the recorded losses, timings, repeatability results and the `DataLoader` and
+forward-pass counts, was produced **without** it and is not evidence for it.
 
 The existing `train_loss` keeps its **online** semantics: the sample-weighted loss accumulated
 during the epoch, each batch measured before its own update. `validation_loss` keeps its
@@ -1082,16 +1095,192 @@ in-memory notebook copies; the committed default is `False`.
 - **V14:** the relabeled figure was rendered on synthetic data and checked visually. The figure
   was not generated from the real dataset.
 
+#### Actual dataset runtime validation — metric history (Local CUDA)
+
+**Status: COMPLETED on Local CUDA only (2026-12-02). The actual runtime evidence was accepted
+at report level.** The acceptance rests on the runtime engineering report and its aggregate
+evidence. No independent runtime execution and no independent inspection of the local evidence
+archive took place for that acceptance. This subsection is separate from the applied training
+evidence of 2026-12-01 (which predates the extension) and from the synthetic validation above;
+it replaces neither.
+
+- **Scope:** one complete notebook execution on the real dataset, under the owner declaration
+  for one execution (see [Dataset Governance](#dataset-governance)): one main training run
+  (learning rate `0.01`) and one controlled learning-rate experiment (`0.02`). No additional
+  training, no automatic retry, no protected test inference and no repository modification
+  during the validation. Validated source commit: `db45481026f36ed7d428634b7082fa566fe5bfc5`.
+  Authorization was enabled only in an in-memory notebook copy; the committed default is
+  `False` and no executed notebook was retained.
+- **Environment:** Python 3.11.15; PyTorch 2.14.1+cu126 (CUDA build 12.6 shipped with
+  PyTorch); NVIDIA GeForce RTX 4050 Laptop GPU, compute capability 8.9; selected device `cuda`.
+  Local CPU and Docker environments were not used for this execution.
+- **Dataset and model:** 10,999 records, 12 original columns, 7 approved raw features, 15
+  transformed input features; training 7,699, validation 1,650 and protected test 1,650
+  samples. MLP 15 → 16 → 8 → 1 with 401 trainable parameters; 20 epochs; batch size 64; SGD;
+  `BCEWithLogitsLoss`; decision threshold `0.5`; seed 42.
+
+**Learning history.** First and final epoch of each run. Changes are derived from the
+unrounded epoch history values (accuracy changes in percentage points).
+
+Main run (candidate policy: main configured run, final epoch):
+
+| Metric | First Epoch | Final Epoch | Change |
+|---|---:|---:|---:|
+| Online Training Loss | 0.689973 | 0.542639 | -0.147335 (-21.35%) |
+| Fixed-State Training Loss | 0.682984 | 0.541467 | -0.141517 (-20.72%) |
+| Validation Loss | 0.682177 | 0.543994 | -0.138183 (-20.26%) |
+| Training Accuracy | 0.5968 | 0.6548 | +5.79 pp |
+| Validation Accuracy | 0.5964 | 0.6533 | +5.70 pp |
+
+Controlled experiment (learning rate `0.02`; not the candidate):
+
+| Metric | First Epoch | Final Epoch | Change |
+|---|---:|---:|---:|
+| Online Training Loss | 0.684217 | 0.527219 | -0.156999 (-22.95%) |
+| Fixed-State Training Loss | 0.674022 | 0.526593 | -0.147429 (-21.87%) |
+| Validation Loss | 0.673183 | 0.531159 | -0.142024 (-21.10%) |
+| Training Accuracy | 0.5967 | 0.6619 | +6.52 pp |
+| Validation Accuracy | 0.5970 | 0.6624 | +6.55 pp |
+
+The complete 20-epoch histories of both runs (CSV and JSON), with the other aggregate
+evidence, are kept in a local engineering evidence archive outside the repository; they are
+not repeated here.
+
+**Learning diagnostics** (observations from the archived epoch histories):
+
+- The online training loss and the fixed-state training loss use different measurement
+  semantics. The online loss is accumulated while the parameters change within the epoch; it
+  was higher than the fixed-state training loss in every epoch of both runs. Only the
+  fixed-state pair is suitable for reading a training-validation gap.
+- The fixed-state training loss and the validation loss decreased at every epoch in both runs.
+- In the main run the training accuracy stayed between `0.5967` and `0.5970` during the first
+  ten epochs while the loss decreased; the positive-class rate of the training partition is
+  `0.5967`.
+- The minimum observed validation loss is the final epoch's in both runs.
+- The final fixed-state gaps are small: loss gap (validation minus fixed-state training)
+  `+0.0025` in the main run and `+0.0046` in the experiment; accuracy gap (training minus
+  validation) `+0.14` pp and `-0.05` pp.
+- The experiment produced a lower final validation loss than the main run (`0.531159` against
+  `0.543994`). It is one run per setting on one split and seed; the candidate policy is
+  unchanged: **main configured run, final epoch**.
+- These observations do **not** show that the model has converged, that overfitting cannot
+  occur, that the model is ready for production, that learning rate `0.02` is optimal or that
+  independent production generalization has been established. An accuracy above the
+  positive-class rate is not, by itself, model quality acceptance.
+
+**Independent metric verification.** The counts in this subsection are totals over **both
+runs** (main and experiment) unless stated otherwise; per run, 60 calls were captured: 20
+online epoch measurements, 20 training-evaluation calls and 20 validation calls.
+
+- **Coverage:** 80 evaluation calls (training evaluation and validation, 40 per run) and 40
+  online training-epoch measurements (20 per run).
+- **Method:** the notebook's metric function was not reused. References were a NumPy float64
+  recomputation from the model's own captured float32 logits, a full float64 forward pass from
+  each epoch's own state snapshot, and a float32 decision-rule replica. Absolute loss
+  tolerance (preregistered before the execution): `1e-6`.
+- **Results:** 80/80 evaluation calls agreed exactly on the correct-prediction count; the
+  maximum independent BCE difference was `2.19e-8` and the maximum online loss difference
+  `1.11e-8`.
+- **Non-interference:** 80/80 evaluation calls left the parameters bitwise unchanged (the
+  model has no buffers) and also left gradients, optimizer state, the training generator state
+  and the global random states unchanged; no optimizer step or backward pass happened during
+  evaluation. Training evaluation and validation measured the same fixed model state in each
+  epoch, and the historical epoch metrics were not reconstructed from the final model.
+- **Limits:** the independent recomputation verifies the metric calculation. It is **not** an
+  independent verification of model quality, and label correctness was not tested.
+  Threshold-near observations: 17 sample probabilities lay within `1e-5` of the threshold
+  (14 calls), none within `1e-7`, the smallest margin was `1.59e-6`, and float32 and float64
+  decisions did not differ. On the real dataset, **exact threshold equality
+  (`probability == threshold`) and alternative thresholds did not occur**; for them the
+  [synthetic validation](#synthetic-validation-of-the-metric-history) evidence remains the
+  only evidence.
+
+**Batch and optimizer evidence** (expected and observed counts were equal):
+
+| Operation | Per Run | Two Runs |
+|---|---:|---:|
+| Training forward batches | 2,420 | 4,840 |
+| Training evaluation forward batches | 2,420 | 4,840 |
+| Validation forward batches | 520 | 1,040 |
+| Total training/evaluation forwards | 5,360 | 10,720 |
+| Backward calls | 2,420 | 4,840 |
+| Optimizer updates | 2,420 | 4,840 |
+
+Two additional pre-run smoke-test forwards are reported separately; the total Section 06
+model forward count was 10,722. The final batch sizes were 19 (training), 19 (training
+evaluation) and 50 (validation), and every sample was covered once per relevant epoch phase.
+
+- **Test isolation:** **zero protected test positions were fetched** (9,349 unique positions
+  fetched: 7,699 training and 1,650 validation) and **no protected test inference** took
+  place: only the training and validation tensor datasets were created, and every one of the 23
+  `DataLoader` objects used one of them. The existing split, preprocessing and fingerprint
+  operations on the test partition remain within the approved contract. The status
+  `NOT_EVALUATED` was not used as the only evidence. The two smoke-test forwards used only
+  training rows.
+
+**Timing.** *Instrumented single-run measurements — not a controlled benchmark.* Disposable,
+observation-only instrumentation ran inside the notebook timers; its duration was **not**
+subtracted, and no clean duration was derived.
+
+| Measurement | Main Run | Controlled Experiment |
+|---|---:|---:|
+| Model fitting | 9.916 s | 10.056 s |
+| Training evaluation | 4.294 s | 4.422 s |
+| Validation | 0.920 s | 0.941 s |
+| Total run | 15.159 s | 15.445 s |
+| Training evaluation / fitting | 43.30% | 43.97% |
+
+Total notebook execution: approximately 45.12 seconds, including the kernel start.
+Training evaluation time is excluded from the model fitting time. The ratio is not the
+overhead of the whole notebook, and no CPU/GPU speedup, performance regression or benchmark
+claim is made. The historical timing evidence above is unchanged and is not directly
+comparable.
+
+**V14 and handoff.** V14 was rendered from the actual Local CUDA results. The labels *Online
+Training Loss* and *End-of-Epoch Validation Loss* and the plotted values (equal to the
+executed history) were verified; the figure was archived outside the repository and is not
+committed. V16, V18 and V19 remain planned. During the accepted execution the handoff showed
+`section_06_status = READY` and `test_evaluation_status = NOT_EVALUATED`; the candidate
+fingerprint was unchanged, the extended history was available, the configuration snapshot was
+consistent with the threshold used and the selected device was `cuda`. This is a historical
+observation of that execution: the archived report does **not** establish that any currently
+running notebook kernel holds a `READY` handoff. Trained weights and executed notebook
+outputs were not retained, so Section 07 must verify the handoff again
+([Handoff Verification](#handoff-verification)).
+
+**Acceptance.** The runtime report's own criteria RV-01–RV-26: **26 PASS, 0 FAIL, 0 BLOCKED,
+0 NOT TESTED** at criterion level; the sub-scenario limits above (exact threshold equality,
+alternative thresholds, label correctness, Local CPU and Docker) remain. **NB-41: ACCEPTED**
+(actual Local CUDA runtime evidence, supported by the synthetic validation and the independent
+source review). **NB-42: ACCEPTED** (actual Local CUDA runtime non-interference evidence,
+supported by the synthetic validation and the independent source review). This does **not**
+accept NB-01–NB-47 as a whole, Section 07, V16, V18, V19, a classification quality evaluation
+or the protected test evaluation.
+
+**Deferred engineering findings** (documentation only; the notebook is not changed):
+
+| ID | Severity | Finding | Status |
+|---|---|---|---|
+| F-MT-005 | Low | History validation strictness: strict integer type validation of the `epoch` field and format validation of the `sample_order_sha256` string are incomplete. No runtime failure was observed | **DEFERRED** |
+| F-MT-006 | Low | Decision threshold traceability: the run result has no explicit threshold field. The threshold actually used (`0.5`) was consistent with the configuration and the handoff snapshot; no runtime inconsistency was observed | **DEFERRED** |
+| F-MT-007 | Low | Runtime harness retention: the runtime validation harness scripts were not part of the original evidence archive | **RESOLVED** with documented limitations: the exact scripts are retained in a separate supplemental evidence folder with a manifest and SHA-256 checksums. The three preregistered scripts match their preregistered hashes; the post-execution readout and analysis scripts are not preregistered and keep machine-specific absolute paths. The harness is not to be rerun without a new owner declaration |
+
 #### Remaining validation
 
-- **No real-dataset run** has been made with the extension. The applied training evidence
-  above predates it, and the figures, timings and forward counts there do not describe the new
-  code.
-- Before a real-data run, the scope of the owner declaration must be confirmed again for fresh
-  training with the extension (see [Open Decisions](#open-decisions-for-notebook-implementation)).
-  The default stays `s06_training_authorized = False`.
-- Acceptance of NB-41 and NB-42 needs that real-data validation; the synthetic evidence above
-  is partial.
+- **Completed:** synthetic validation (local CPU, local CUDA, Docker CPU and Docker CUDA) and,
+  on 2026-12-02, actual dataset runtime validation on Local CUDA (accepted at report level).
+  NB-41 and NB-42 are ACCEPTED.
+- **Not performed:** actual extension runtime validation on Local CPU or Docker; real-data
+  exact threshold equality and alternative threshold scenarios (synthetic evidence only);
+  repeated seeds, splits or machines; a controlled timing benchmark; any protected test
+  evaluation; Section 07, V16, V18 and V19.
+- The owner declaration for the completed execution is consumed (see
+  [Dataset Governance](#dataset-governance)). Any further real-data run needs a new scope
+  decision (see [Open Decisions](#open-decisions-for-notebook-implementation)). The default
+  stays `s06_training_authorized = False`.
+- Historical note: before 2026-12-02 this subsection recorded that no real-dataset run had
+  been made with the extension and that the acceptance of NB-41 and NB-42 needed real-data
+  validation.
 
 ### Section 07 — Neural Network Evaluation & Learning Diagnostics
 
@@ -1268,8 +1457,8 @@ $$
 The simple form `p − y` results from combining Binary Cross-Entropy **with** the sigmoid: the
 factor `p(1 − p)` cancels. It is not a general derivative for every loss and activation.
 
-M9 is implemented in the Section 06 metric history (validated on synthetic data only). M10 and
-M11 belong to Section 07 and are not implemented in the notebook yet.
+M9 is implemented in the Section 06 metric history (synthetic validation and actual Local CUDA
+runtime validation). M10 and M11 belong to Section 07 and are not implemented in the notebook yet.
 
 **M9 — Sample-weighted loss and accuracy** of a partition with `N` samples, evaluated in
 batches `k` of size `n_k` with batch mean loss `L_k`, on one fixed model state:
@@ -1737,7 +1926,10 @@ implemented** and was generated from the executed loss history during the 2026-1
 like all outputs, the figure is not committed. Its training curve is the **online** training
 loss. The curriculum synchronization changed its title and legend labels to say so, and the
 metric tracking step also relabeled the annotation and printed labels; the plotted data is
-unchanged. The relabeled figure was rendered on synthetic data only, not on the real dataset.
+unchanged. The relabeled figure was rendered on synthetic data only, not on the real dataset,
+at the time of that step. On 2026-12-02 it was rendered from the actual Local CUDA runtime
+results and archived outside the repository (see
+[Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda)).
 **V15–V19 are planned** and do not exist yet. *Conceptual* figures are illustrations and must be
 labeled as such. *Result* figures may be created only from real executed results.
 **Core** figures are shown during the session; **Supporting** figures may be shown briefly or
@@ -1920,14 +2112,15 @@ No outcome depends on a model reaching a particular accuracy or ROC-AUC.
 
 ## Notebook Engineering Acceptance Criteria
 
-These are implementation gates for the **complete** notebook. None has received a final
-evaluation, because Sections 07–08 do not exist yet.
+These are implementation gates for the **complete** notebook. Apart from NB-41 and NB-42
+(below), none has received a final evaluation, because Sections 07–08 do not exist yet.
 
-**Status of every criterion: PLANNED — Pending Notebook Implementation and Validation**
+**Status of every criterion except NB-41 and NB-42: PLANNED — Pending Notebook Implementation
+and Validation. NB-41: ACCEPTED. NB-42: ACCEPTED** (2026-12-02, see below).
 
 The 2026-12-01 curriculum revision changed the meaning of the criteria marked *(revised)* and
 added those marked *(new)* (see the [Curriculum Revision Log](#curriculum-revision-log)). No
-evidence exists for any of them.
+evidence exists for any of them, except the NB-41 and NB-42 evidence below.
 
 **Partial evidence from Section 00** (not a pass; each criterion must be re-evaluated on the
 complete notebook):
@@ -1965,12 +2158,17 @@ dimension), **NB-20** (tensor dtype and shape contracts), **NB-21** (native PyTo
 parameter updates), **NB-25** (finite loss and gradients) and **NB-26** (loss curves). **NB-31**
 has partial evidence (no test inference through Section 06), and **NB-34** only covers device
 placement, forward agreement and single-run timings; no speedup claim is made. **NB-41** and
-**NB-42** have partial evidence from **synthetic data only**: the fixed-state metric history
-and the non-interference of the evaluation (see
-[Synthetic validation](#synthetic-validation-of-the-metric-history)); there is no real-data
-evidence. NB-27–NB-30, NB-32, NB-33 and NB-43–NB-47 are not started. The NB-26 evidence covers
-the loss curves of the pipeline without the metric history and is not evidence for NB-43. None
-of this is a final evaluation.
+**NB-42** (the fixed-state metric history and the non-interference of the evaluation) are
+**ACCEPTED**: actual Local CUDA runtime evidence of 2026-12-02, accepted at report level (see
+[Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda)),
+supported by the earlier [synthetic validation](#synthetic-validation-of-the-metric-history)
+and by an independent source-level review. The runtime report's own criteria RV-01–RV-26 were
+reported as 26 PASS, 0 FAIL, 0 BLOCKED and 0 NOT TESTED at criterion level; the verification
+limits documented there (exact threshold equality and alternative thresholds on real data,
+label correctness, Local CPU and Docker) remain. NB-27–NB-30, NB-32, NB-33 and NB-43–NB-47 are
+not started. The NB-26 evidence covers the loss curves of the pipeline without the metric
+history and is not evidence for NB-43. Apart from NB-41 and NB-42, none of this is a final
+evaluation.
 
 | ID | Future Notebook Acceptance Criteria |
 |---|---|
@@ -2024,6 +2222,11 @@ of this is a final evaluation.
 
 NB-08 requires execution on a CUDA-capable machine. NB-37 requires a timed rehearsal.
 
+**Accepted criteria (2026-12-02):** NB-41 and NB-42 only. The criterion texts above are
+unchanged. This acceptance does not accept NB-01–NB-40 or NB-43–NB-47 as gates of the complete
+notebook, Section 07, V16, V18, V19, a classification quality evaluation or the protected test
+evaluation.
+
 ## Dataset & Methodological Limitations
 
 - The dataset is educational and not verified production data from a logistics company.
@@ -2060,17 +2263,24 @@ implementation and validation checkpoint before the next one starts.
 | 03 | Weights, Biases & Activation Functions | Implemented |
 | 04 | Feedforward, MLP & Forward Propagation | Implemented |
 | 05 | Loss, Gradient Descent & Backpropagation | Implemented |
-| 06 | Building a Neural Network with PyTorch | Implemented; applied training validated under an owner declaration, blocked by default |
-| 06 extension | Fixed-state metric history | Implemented; validated on synthetic data only; real-data validation pending |
+| 06 | Building a Neural Network with PyTorch (original pipeline) | **ACCEPTED** (implemented; applied training validated under an owner declaration, blocked by default) |
+| 06 extension | Epoch-Level Metric Tracking implementation | **ACCEPTED** |
+| 06 extension | Synthetic validation (local CPU/CUDA, Docker CPU/CUDA) | **ACCEPTED** — report-level evidence |
+| 06 extension | Independent source-level review | **ACCEPTED** |
+| 06 extension | Actual dataset runtime validation (Local CUDA only) | **ACCEPTED** — report-level evidence |
+| 06 extension | NB-41 and NB-42 | **ACCEPTED** |
+| 06 extension | Runtime evidence and documentation synchronization (2026-12-02) | **IMPLEMENTED** — engineering review pending |
 | 07 | Neural Network Evaluation & Learning Diagnostics | Planned |
 | 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
 
 Section 07 depends on the Section 06 extension. Each implementation step needs its own
 approval. The curriculum wording of the notebook, root README and configuration comment was
 synchronized with this contract on 2026-12-01, and the Section 06 metric history was
-implemented the same day and validated on synthetic data only. The
+implemented the same day and validated on synthetic data. It was validated on the real dataset
+(Local CUDA only) on 2026-12-02. The
 [known differences](#known-differences-outside-this-document) are resolved or kept for a
-documented reason. Section 07, V16, V18 and V19 are not implemented.
+documented reason. Section 07, V16, V18 and V19 are not implemented, protected test
+evaluation has not been performed, and LAB01 as a whole is not complete.
 
 ### Open Decisions for Notebook Implementation
 
@@ -2113,8 +2323,8 @@ configuration changes; the configuration validator rejects unknown keys, so addi
 
 | Topic | Decision needed | Needed by |
 |---|---|---|
-| Dataset use | Verify a basis (license or written permission) for corporate training and redistribution, or choose another dataset. Development validation relied only on an owner declaration | Corporate delivery |
-| Declaration scope | Confirm whether the development validation declaration covers fresh real-data training with the metric history and the protected test evaluation, or establish another basis | Before the next real-data run |
+| Dataset use | Verify a basis (license or written permission) for corporate training and redistribution, or choose another dataset. Development validation relied only on owner declarations | Corporate delivery |
+| Declaration scope | The 2026-12-02 declaration (one Local CUDA execution for the metric history) is consumed. Confirm the scope for any further real-data run: Section 07 actual-data runtime validation, repeated training and the protected test evaluation, or establish another basis | Before the next real-data run |
 | Test opt-in mechanism | How the mandatory opt-in is implemented (the requirement itself is decided) | Section 07 implementation |
 | Reliability diagram binning | Binning policy, decided before implementation and before results | Section 07 implementation |
 | Recording final results | How the instructor records and shares the final evaluation results with students; notebook outputs and prediction files are not committed | Section 07 implementation |
@@ -2207,3 +2417,33 @@ Implementation of the [fixed-state metric history](#fixed-state-metric-history).
   Section 07, V16, V18 or V19, no conventional ML model and no test evaluation. The governance
   statuses are unchanged and the committed `s06_training_authorized` is `False`.
 - **Evidence:** the earlier real-data evidence was not used for this extension.
+
+### 2026-12-02 — Section 06 actual runtime evidence synchronization
+
+A documentation change only. No notebook, configuration, dependency or infrastructure file was
+changed, no notebook cell was executed, and no training, inference or dataset access took place
+for this change. The committed `s06_training_authorized` remains `False`.
+
+- **Source of the evidence:** the actual Local CUDA runtime validation of the metric history
+  (2026-12-02, validated source commit `db45481026f36ed7d428634b7082fa566fe5bfc5`), accepted at
+  report level. This synchronization did not repeat the validation.
+- **Added:** the subsection
+  [Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda)
+  (learning history, learning diagnostics, independent metric verification, batch and optimizer
+  counts, test isolation, instrumented timing, V14 and handoff observations, acceptance), the
+  deferred findings F-MT-005, F-MT-006 and F-MT-007, an authorization row and a consumption note
+  in [Dataset Governance](#dataset-governance), and an accepted-criteria note under the
+  acceptance criteria.
+- **Updated (status statements only):** the Implementation Status table, the notebook section
+  overview, the status of the fixed-state metric history, the remaining-validation list, the
+  NB-41 and NB-42 evidence statements (both ACCEPTED), the M9 and V14 status wording, the
+  roadmap and the declaration-scope decision.
+- **Preserved unchanged:** the applied training evidence of 2026-12-01, the repeatability and
+  cross-environment agreement, the historical timing, the synthetic failure tests, the synthetic
+  validation of the metric history (including its mutation testing results and the post-hoc
+  regression evidence limitations) and the earlier revision-log entries. The synthetic and the
+  actual extension evidence stay in separate subsections.
+- **Limits that remain:** no actual extension runtime validation on Local CPU or Docker; exact
+  threshold equality and alternative thresholds were not exercised on real data; no protected
+  test evaluation; Section 07, V16, V18 and V19 remain planned; the dataset license, corporate
+  training permission and redistribution permission remain unverified.
