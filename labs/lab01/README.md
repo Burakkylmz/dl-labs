@@ -1400,7 +1400,11 @@ reduced to one dimension, probabilities come from the raw logits, and prediction
 `shuffle=False`, `drop_last=False` and its own seeded CPU generator. A result holds the
 partition, sample count, batch size, sample positions, split and candidate fingerprints,
 threshold, logits, probabilities, predictions, targets, duration and a content fingerprint. The
-content fingerprint, recomputed on every reuse, is the integrity mechanism for cached results; the
+content fingerprint is type-aware: every array contributes its field name, its actual dtype, its
+shape and its exact bytes, with no conversion before hashing, so a different dtype or shape can
+never produce the same fingerprint. Every consumption revalidates the complete result (schema,
+dtypes, shapes, finite values, binary labels, probability and logit consistency, threshold,
+alignment, provenance and the stored content fingerprint) without a model forward pass; the
 read-only flag on the arrays is only a hint against accidental edits.
 
 **Final epoch consistency.** The final history row is reproduced from the verified candidate;
@@ -1437,9 +1441,20 @@ configuration, threshold, preprocessing state or partition. It also compares the
 in-memory dataset fingerprint with the verified context, the handoff and the configured value;
 a missing, malformed or differing value invalidates the context permanently (no dataset file is
 hashed during consumption, and no model forward pass runs). A run is identified by retained
-references to the main run and the handoff plus a signature of per-epoch observations, not by
-fingerprints alone. This is notebook-level integrity protection against mistakes; it is **not** a
-security boundary against a user with arbitrary kernel access.
+references to the main run and the handoff plus a signature that binds the complete ordered
+history (all eleven epoch fields with exact types), not by fingerprints alone.
+
+Integrity failures of the published context invalidate it permanently and in place: a changed
+cached prediction result, a changed candidate snapshot (the main-run `final_state`, the context's
+candidate state or the evaluation model), a history that differs between the main run, the
+published history, the handoff and the context, and a changed run or handoff identity or context
+digest. Restoring the changed value does not reactivate the context; a fresh successful
+preparation is required. Reversible conditions keep their earlier behavior and do not invalidate
+the context: a revoked authorization, a handoff that is no longer `READY`, a changed
+configuration, threshold, data state or partition, and a Section 06 rerun reference mismatch.
+Passing an unrelated stale context reference never invalidates the valid published context.
+This is notebook-level integrity protection against mistakes; it is **not** a security boundary
+against a user with arbitrary kernel access.
 
 **Synthetic validation (2026-12-02).** Disposable synthetic data only (random labels, 600 rows);
 the real data directory was blocked by an audit hook, and authorization was enabled only in
@@ -1497,9 +1512,11 @@ campaign was not repeated.
 
 **Remaining validation and limits.** There is no actual dataset runtime evidence for the
 foundation. Mutation testing ran on Local CPU only, and no Docker validation was run. The
-synthetic scenario, mutation and parity results were produced before the dataset-identity
-correction described above; that correction was verified with a targeted synthetic regression
-(one fixture, no repeated campaign). The
+synthetic scenario, mutation and parity campaigns (CPU and CUDA) belong to the implementation of
+commit `72127b0` and, before that, to the notebook that preceded the dataset-identity
+correction and the integrity correction below; they were **not** rerun against the corrected
+notebook. The corrections were verified with targeted synthetic regressions (Local CPU only, one
+fixture, no repeated campaign). The
 evaluation context is a notebook-level protection. Final epoch consistency verifies the accepted
 history, not model quality. NB-44 has implementation and synthetic evidence only and is **not**
 accepted. Later milestones (history and learning diagnostics, classification metrics, error
@@ -1514,6 +1531,47 @@ test evaluation milestone (07-E), which must verify the dataset file SHA-256 afr
 test inference, verify the integrity and alignment of the handoff's protected test arrays, and
 verify the candidate and the evaluation protocol before the lifecycle transition. None of this
 is implemented in 07-A.
+
+**Integrity correction (2026-12-02, findings F-EF-007 to F-EF-009).** A source review of commit
+`72127b0` found three integrity gaps, all confirmed in the source and corrected in the appended
+Section 07-A cells only:
+
+| Finding | Gap at `72127b0` | Correction |
+|---|---|---|
+| F-EF-007 | The prediction digest converted arrays to fixed dtypes before hashing, so an `int64` array `[256, 257]` and a `uint8` array `[0, 1]` (or a reshaped array with the same bytes) produced the same digest; the consumer guard did not rerun the result validator. This is lossy normalization, not a SHA-256 collision. | Type-aware array and tensor fingerprints (field name, actual dtype, shape, exact bytes); the guard revalidates the cached validation result with `s07_verify_prediction_result()` before returning the context. |
+| F-EF-008 | HV-10 did not include the fingerprint of `run["final_state"]`, which is copied into the context, and nothing compared it at consumption. | Six candidate sources including the main-run final state snapshot and the published candidate state, with a structural check before any fingerprint; the context's candidate snapshot is an independent copy that is verified before publication (never overwritten to fit) and rechecked at consumption. |
+| F-EF-009 | The run signature omitted `epoch`, `optimizer_steps`, `train_accuracy` and `validation_accuracy`; the handoff signature did not bind the history; the guard did not compare the source histories with the context. | The complete ordered history (eleven fields, exact types, row positions) is bound to the run and handoff signatures; the main-run, published, handoff and context histories are compared by content fingerprint at preparation and at every consumption. |
+
+Targeted validation of the corrected working-tree notebook (disposable synthetic data, Local
+CPU, no CUDA, no Docker; the previous campaigns were not repeated). Evidence levels are kept
+apart. *Unit level*: pure NumPy fixtures, history dictionaries and an untrained model, 8
+scenarios, all passed; the digest of commit `72127b0` reproduced the lossy equality on the same
+fixtures. *Isolated guard and integrated level*: 34 scenarios on one synthetic fixture
+(batch size 64, threshold 0.5, three epochs) passed, covering cached results, candidate
+snapshots, history copies, the preserved authorization and stale-reference behavior, and the
+unavailable protected test inference; a real second Section 06 execution with identical
+fingerprints was still rejected as a stale run. Every consumption and rejected preparation showed
+zero model forward calls (rejected preparations hash the file once, as before), zero backward
+calls, zero optimizer steps, zero DataLoader constructions, unchanged random states and an
+unchanged original candidate and optimizer. Three complete Section 06 executions (six model
+trainings) were needed; one of them repeated the group of candidate snapshot scenarios after a
+harness defect was found and logged in the evidence archive.
+
+Targeted mutation testing used function-level mutants in the running kernel (the exception
+class is never re-created). Single-layer mutants that are shadowed by a second layer are
+reported as redundant, not as detected: restoring the lossy digest alone (detected by the unit
+level, redundant at consumer level), removing the revalidation (detected: the stored content
+fingerprint and an invalid duration), both together (detected: the original gap is reproduced),
+removing the final state snapshot term (detected after publication; the pre-publication layer is
+redundant), additionally removing the pre-publication verification (detected), restoring the
+previous signatures (redundant) and additionally removing the history comparison (detected). No
+mutant escaped and none was inconclusive. These results belong to the corrected working-tree
+notebook and are not evidence for commit `72127b0`.
+
+Remaining limitations: the correction was validated on synthetic data and Local CPU only; there is
+no actual dataset, CUDA or Docker evidence for it; F-EF-002 remains **PARTIALLY RESOLVED** and
+F-EF-006 remains **DEFERRED TO 07-E**; NB-41 and NB-42 acceptance is unchanged and NB-44 final
+acceptance remains pending until a post-commit source review. Section 07 is not complete.
 
 ### Section 08 — CNN, RNN, LSTM & Transformer Overview
 
@@ -1993,8 +2051,8 @@ use. A `READY` string alone is not sufficient. If any check fails, nothing is ev
 | Dataset identity | The dataset fingerprint matches the configured expected value and the handoff, and the configuration matches the handoff snapshot |
 | Split fingerprints | They match the main run of the same kernel |
 | Preprocessing state | The current data-state fingerprints equal those of the main run |
-| Candidate fingerprint | The fingerprints of the handed-off model state and of the candidate model equal the main run's final fingerprint |
-| Metric history | One row per configured epoch, in order; required fields present and finite; accuracy values within `[0, 1]` and consistent with an integer number of correct samples |
+| Candidate fingerprint | The fingerprints of the handed-off model state, the main-run final state snapshot, the published candidate state and the candidate model equal the main run's final fingerprint |
+| Metric history | One row per configured epoch, in order; required fields present and finite; accuracy values within `[0, 1]` and consistent with an integer number of correct samples; the main-run, published and handed-off copies are equal by a strict content fingerprint of all eleven fields |
 | Last history row | Its fixed-state values are reproduced from the frozen candidate on training and validation data, within a declared tolerance |
 
 Only the last row can be reproduced from the candidate. This is a consistency check; earlier
@@ -2003,7 +2061,11 @@ history values are never derived from the final model.
 **Implementation status:** these checks are implemented as HV-01 to HV-13 in the
 [Evaluation Foundation (07-A)](#evaluation-foundation-07-a) and validated on synthetic data only.
 The table above is unchanged; the foundation adds consumer-side history strictness and
-threshold traceability checks. Equality between the handoff's protected test arrays and the
+threshold traceability checks. The integrity correction of 2026-12-02 tightened two rows of the
+table: the candidate fingerprint check now includes the main-run `final_state` snapshot and the
+published candidate state (six sources), and the metric history of the main run, the published
+history and the handoff must agree by a content fingerprint of all eleven fields with exact
+types. Equality between the handoff's protected test arrays and the
 current verified protected partition is not established by 07-A (see the
 [limitation](#evaluation-foundation-07-a)); it is deferred to the protected test evaluation.
 
@@ -2690,3 +2752,24 @@ Targeted corrections after the engineering review of the [Evaluation Foundation
   (Local CPU, one fixture) passed; the full campaigns were not repeated.
 - **Limitation documented:** the protected test handoff integrity is not established by 07-A and
   is deferred to the protected test evaluation milestone.
+
+### 2026-12-02 — Section 07-A targeted integrity correction
+
+Targeted corrections after a source review of commit `72127b0` (findings F-EF-007, F-EF-008 and
+F-EF-009); see the integrity correction in the [Evaluation Foundation
+(07-A)](#evaluation-foundation-07-a).
+
+- **Notebook:** only appended Section 07-A cells changed (`s07a-state-code`,
+  `s07a-handoff-code`, `s07a-candidate-code`, `s07a-lifecycle-code` and the Markdown cells
+  `s07a-handoff`, `s07a-lifecycle`, `s07a-prediction`); the inventory (235 cells), the first 219
+  cells, the cell identifiers, the metadata and the empty outputs are unchanged, and
+  `s06_training_authorized` remains `False`.
+- **Code correction:** type-aware fingerprints; revalidation of the cached validation result;
+  candidate snapshot verification (six sources and the context copy); the complete ordered history
+  bound to the source identity; integrity failures invalidate the published context permanently.
+- **Validation and evidence:** targeted synthetic regression and mutation on Local CPU (not the
+  previous campaigns); evidence belongs to the corrected working-tree notebook, not to commit
+  `72127b0`. The evidence archive is separate from the earlier archives.
+- **Unchanged:** F-EF-002 PARTIALLY RESOLVED, F-EF-006 DEFERRED TO 07-E, NB-41 and NB-42 ACCEPTED,
+  NB-44 final acceptance pending; no Section 07-B or later milestone, no protected test
+  inference or lifecycle, and no change to Sections 00–06.
