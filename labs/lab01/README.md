@@ -6,7 +6,7 @@
 |---|---|
 | Environment, Docker CPU/CUDA runtimes, configuration, dataset loading and feature contract | **Implemented and validated** in earlier repository steps (see the [root README](../../README.md)) |
 | This document | Curriculum and implementation contract for LAB01 |
-| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–06. The applied training of Section 06 was validated on 2026-12-01, and its metric history on the real dataset on 2026-12-02 (Local CUDA only). Applied training stays **blocked by default** |
+| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–06 and the Section 07-A Evaluation Foundation. The applied training of Section 06 was validated on 2026-12-01, and its metric history on the real dataset on 2026-12-02 (Local CUDA only). Applied training stays **blocked by default** |
 | Section 00 — Environment & Dataset Readiness | **Implemented** (see its [validation scope](#section-00--environment--dataset-readiness)) |
 | Section 01 — Deep Learning Introduction & ML vs DL | **Implemented** as Markdown only, with V01 and V02 (see its [implementation status](#section-01--deep-learning-introduction--ml-vs-dl)) |
 | Section 02 — Artificial Neurons & Perceptron | **Implemented** with NumPy, Matplotlib and notebook assertions on synthetic data (see its [implementation status](#section-02--artificial-neurons--perceptron)) |
@@ -14,11 +14,11 @@
 | Section 04 — Feedforward, MLP & Forward Propagation | **Implemented** with NumPy, Matplotlib, `torch.nn` layers on CPU and notebook assertions on synthetic data (see its [implementation status](#section-04--feedforward-mlp--forward-propagation)) |
 | Section 05 — Loss, Gradient Descent & Backpropagation | **Implemented** with NumPy, Matplotlib, PyTorch autograd and SGD on CPU and notebook assertions on synthetic data (see its [implementation status](#section-05--loss-gradient-descent--backpropagation)) |
 | Section 06 — Building a Neural Network with PyTorch | **Implemented.** Applied training validated on local CUDA, Docker CPU and Docker CUDA under a project-owner declaration; **blocked by default** by an authorization gate (see its [implementation status](#section-06--building-a-neural-network-with-pytorch)) |
-| Sections 07–08 | **Pending.** Not in the notebook yet |
+| Sections 07–08 | **Section 07:** only the 07-A Evaluation Foundation is in the notebook (subsections 07.01–07.10 are pending). **Section 08:** pending, not in the notebook yet |
 | Curriculum revision for Section 07 (2026-12-01) | **Documentation only** (see the [Curriculum Revision Log](#curriculum-revision-log)) |
 | Curriculum synchronization (2026-12-01) | Notebook text, one code comment and the V14 title and legend labels, the root README and a configuration comment follow the revision. The synchronization itself executed no notebook. Remaining differences are listed [here](#known-differences-outside-this-document) |
 | Section 06 extension — fixed-state metric history | **Implemented** (2026-12-01) in the notebook. **Synthetic validation** completed in local CPU/CUDA and Docker CPU/CUDA. **Actual dataset runtime validation** completed on **Local CUDA only** (2026-12-02), accepted at report level. No actual extension runtime validation on Local CPU or Docker. **NB-41** and **NB-42** are ACCEPTED. See [Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda) and [Remaining validation](#remaining-validation) |
-| Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PLANNED.** Not implemented, not executed. Protected test evaluation has not been performed |
+| Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PARTIAL.** The 07-A Evaluation Foundation is implemented and validated on synthetic data only (see [Evaluation Foundation (07-A)](#evaluation-foundation-07-a)); no actual dataset run. Subsections 07.01–07.10 are **PLANNED** (not implemented, not executed). Protected test evaluation has not been performed |
 | Conventional ML baselines and experimental ML-versus-DL comparison | **Removed from scope** by the curriculum revision |
 | Model results, training times, CPU/CUDA training comparisons | **Section 06 epoch-level losses, training and validation accuracy and single-run timings only** (the 2026-12-01 pipeline evidence and the 2026-12-02 metric-history runtime evidence, Local CUDA, instrumented). No classification metric beyond the epoch accuracy, no test result and no CPU/GPU benchmark exists |
 
@@ -300,7 +300,9 @@ from the shape of the preprocessed training matrix.
 ## Notebook Section Architecture
 
 Notebook: [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb).
-It currently contains **Sections 00–06**; the contracts for Sections 07–08 are plans. The
+It currently contains **Sections 00–06** and the Section 07-A Evaluation Foundation (a preliminary
+engineering checkpoint, see [Evaluation Foundation (07-A)](#evaluation-foundation-07-a)); the
+contracts for subsections 07.01–07.10 and Section 08 are plans. The
 [Section 06 metric history](#fixed-state-metric-history) is implemented, validated on
 synthetic data in four environments and, on the real dataset, on Local CUDA only (see
 [Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda)).
@@ -1284,7 +1286,9 @@ or the protected test evaluation.
 
 ### Section 07 — Neural Network Evaluation & Learning Diagnostics
 
-**Status: PLANNED. Not implemented, not executed.**
+**Status: PARTIAL.** Only the [07-A Evaluation Foundation](#evaluation-foundation-07-a) (a
+preliminary engineering checkpoint before subsection 07.01) is implemented, with synthetic
+validation only. Subsections 07.01–07.10 below are **PLANNED: not implemented, not executed**.
 
 - **Duration:** 25 minutes (instructor-guided). Subsection 07.08 is supporting
   independent-study material outside these 25 minutes.
@@ -1330,6 +1334,186 @@ or the protected test evaluation.
 - **Engineering considerations:** no performance threshold is an acceptance criterion. A
   curve pattern is a possible diagnosis, not proof; one run on one split and seed limits every
   conclusion.
+
+#### Evaluation Foundation (07-A)
+
+**Status: IMPLEMENTED in the notebook; validated on synthetic data only (Local CPU and Local
+CUDA). No actual dataset run has been made with it.** The foundation is an engineering
+prerequisite, not a curriculum topic: it is a preliminary checkpoint before subsection 07.01 and
+does not change the numbering, the learning objectives or the 25-minute allocation of
+07.01–07.10. It builds a fail-closed consumer boundary between Section 06 and Section 07.
+Section 07 must not consume an unverified, incomplete, stale or inconsistent Section 06 handoff.
+
+**Scope.** Implemented: handoff verification, candidate integrity, an evaluation context, a
+prediction result contract, an independent evaluation model, final epoch metric consistency, a
+reusable validation prediction result and a repeatable foundation lifecycle. **Not** implemented:
+subsections 07.01–07.10, V15, V16, V18, V19, the classification metric suite, calibration,
+protected test inference, the test opt-in and lifecycle, threshold selection and Section 08.
+Protected test evaluation has not been performed, and Section 07 is not complete.
+
+**Notebook cells.** Sixteen cells were appended after the final Section 06 cell (nine Markdown,
+seven code; IDs `s07-overview` and `s07a-*`); the first 219 cells are unchanged, and the
+notebook holds no outputs and no execution counts. The functions use the `s07_` prefix and the
+dedicated exception `S07EvaluationError`; critical guards raise explicitly and do not rely on
+`assert`. Section 06 utilities are reused and not modified. Run All with the default
+`s06_training_authorized = False` stops at subsection 06.07, so the foundation cells run only
+after an authorized, fresh Section 06 run.
+
+| Function | Responsibility |
+|---|---|
+| `s07_verify_handoff()` | HV-01 to HV-12, with no model forward pass |
+| `s07_build_context()` | An unpublished context with an isolated evaluation model |
+| `s07_collect_predictions()` | Training or validation predictions only |
+| `s07_verify_prediction_result()` | Contract and internal consistency of a prediction result |
+| `s07_verify_final_epoch()` | HV-13: the final history row is reproduced |
+| `s07_require_ready_context()` | Freshness and integrity at the time of consumption, with no inference |
+| `s07_prepare_evaluation()` | Orchestration and lifecycle |
+| `s07_invalidate_context()` | Invalidates a published context in place |
+
+**Handoff verification.** HV-01 to HV-12 run before any model forward pass; any failure
+raises and no `READY` context is published. They cover the current authorization (the Section 06
+gate is reused; it also invalidates Section 06 when authorization is missing), the handoff
+schema and `READY` status, dataset identity at the time of use, the configuration snapshots and
+`protect_test_set`, split fingerprints, partition alignment, preprocessing and data-state
+fingerprints, the candidate architecture, the candidate fingerprints, the metric history and
+the decision threshold. For the history, `s06_check_history()` is reused and a consumer-side
+check requires `epoch` to be exactly `int` (booleans and floats are rejected), sequential, and
+`sample_order_sha256` to hold 64 hexadecimal characters. The threshold is compared across the
+configuration, `s06_decision_threshold` and both snapshots; this does not prove the threshold
+used in every historical epoch, because the Section 06 run result has no threshold field.
+HV-13 necessarily needs training and validation inference.
+
+**Candidate isolation.** The only candidate is the final epoch of the main configured run; the
+controlled experiment is never a candidate, and no model selection, best-epoch selection, early
+stopping or additional training happens. The evaluation model is an independent deep copy in
+evaluation mode with no gradient tracking and no optimizer; it shares no parameter storage with
+the candidate, and `s06_build_model()` is not used because it reseeds the global random states.
+The original candidate (parameters, buffers, gradients, mode, optimizer state) is compared
+before and after.
+
+**Prediction result.** One function collects `training` or `validation` predictions; any other
+partition name, the protected test partition included, is rejected before a loader is built or a
+forward pass runs. The arrays come from verified copies in the context, never from the caller.
+Each batch makes one forward pass; the `(B, 1)` output shape is checked before the logits are
+reduced to one dimension, probabilities come from the raw logits, and predictions use
+`sigmoid(logit) >= decision_threshold` with the configured threshold. The loader uses
+`shuffle=False`, `drop_last=False` and its own seeded CPU generator. A result holds the
+partition, sample count, batch size, sample positions, split and candidate fingerprints,
+threshold, logits, probabilities, predictions, targets, duration and a content fingerprint. The
+content fingerprint, recomputed on every reuse, is the integrity mechanism for cached results; the
+read-only flag on the arrays is only a hint against accidental edits.
+
+**Final epoch consistency.** The final history row is reproduced from the verified candidate;
+earlier epochs are never derived from the final model. The rules were declared before the
+synthetic validation results were observed:
+
+| Verification | Rule |
+|---|---|
+| Training and validation loss | Maximum absolute difference `1e-6` |
+| Training and validation correct count | Exact equality |
+| Sample order | Exact equality |
+| Candidate fingerprint | Exact equality |
+
+The loss uses the raw logits, `BCEWithLogitsLoss` and sample weighting that includes an
+incomplete final batch. A probability is also checked against `sigmoid(logit)` with an absolute
+tolerance of `1e-6`, which covers device-specific rounding; predictions against probabilities
+are exact. This is a consistency check of the accepted history, not a model quality evaluation.
+
+**Validation prediction reuse.** One preparation makes one training and one validation
+prediction collection (the forward passes equal the number of training batches plus the number
+of validation batches). The training result is discarded after the consistency check; the
+validation result is kept for later milestones, so validation is not predicted again for each
+metric.
+
+**Lifecycle and freshness.** The lifecycle is `NOT_READY → VERIFYING → READY | FAILED`. It is
+repeatable and independent of the future protected test lifecycle, which is neither initialized
+nor reset here. A new preparation first invalidates the previous context (in place, so a
+retained reference becomes invalid too), builds the new context privately and publishes `READY`
+only after every verification succeeded; a failed or interrupted preparation leaves no `READY`
+context. The consumer guard `s07_require_ready_context()` rejects a missing, non-`READY`,
+invalidated or modified context, revoked authorization, a handoff that is no longer `READY`, a
+rerun of Section 06 (also when the fingerprints are identical), and a changed candidate,
+configuration, threshold, preprocessing state or partition. It also compares the notebook's
+in-memory dataset fingerprint with the verified context, the handoff and the configured value;
+a missing, malformed or differing value invalidates the context permanently (no dataset file is
+hashed during consumption, and no model forward pass runs). A run is identified by retained
+references to the main run and the handoff plus a signature of per-epoch observations, not by
+fingerprints alone. This is notebook-level integrity protection against mistakes; it is **not** a
+security boundary against a user with arbitrary kernel access.
+
+**Synthetic validation (2026-12-02).** Disposable synthetic data only (random labels, 600 rows);
+the real data directory was blocked by an audit hook, and authorization was enabled only in
+in-memory notebook copies. The fixture metrics are engineering results, not model quality
+evidence.
+
+| Fixture | Environment | Configuration | Scenarios |
+|---|---|---|---|
+| FX-A | Local CPU | batch size 64, threshold 0.5, incomplete final batch | 63 executed, 63 passed |
+| FX-B | Local CPU | batch size 1, threshold 0.3 | 62 executed, 62 passed, 1 not applicable (N27) |
+| FX-C | Local CUDA | batch size 64, threshold 0.5 | 63 executed, 63 passed |
+
+In total 188 scenarios were executed and 188 passed; one (N27) was not applicable. Each campaign
+defines 14 positive and lifecycle scenarios and 49 negative scenarios (189 defined in total).
+The executed negative scenarios are 49 (FX-A), 48 (FX-B) and 49 (FX-C). N27 (incomplete
+prediction coverage, simulated by dropping the last incomplete batch) cannot apply at batch size
+1 because there is no incomplete batch, so it did not execute on FX-B; the same rejection is
+exercised on FX-A and FX-C, which have an incomplete final batch. The original result
+files of the campaigns were not rewritten; the corrected interpretation is kept in a separate
+supplemental evidence archive. The positive
+scenarios cover a `READY` context, candidate identity and isolated storage, coverage, the
+forward-pass formula, final epoch reproduction with an independent NumPy float64 recomputation,
+prediction reuse and freshness with zero forward passes, a non-default threshold, threshold
+equality on a hand-built candidate, batch size 1, an incomplete final batch, repeatable
+preparation, non-interference (global Python, NumPy and PyTorch CPU and CUDA random states,
+original model, optimizer state, a Section 06 training generator, tensors, preprocessing state,
+history and configuration) and device placement. The negative scenarios cover a missing, false,
+non-`READY` or malformed handoff, dataset, configuration, split and partition mismatches,
+preprocessing and tensor mutations, wrong architecture, candidate mutation and experiment
+substitution, malformed histories (including boolean and floating-point epochs and an invalid
+SHA-256), a changed threshold, invalid logit shapes, non-finite logits, invalid targets,
+incomplete coverage, wrong sample order, misaligned or mutated cached results, final epoch loss
+and accuracy discrepancies, stale contexts (after a Section 06 rerun, after an identical-fingerprint
+rerun and after revoked authorization), a failed preparation after a successful one, and direct
+protected test or unsupported partition requests. Structural failures raised before any model
+forward pass, DataLoader construction, backward call or optimizer step.
+
+Section 06 outputs (history values, fingerprints and sample order) were bitwise identical with
+and without the Section 07 cells in the kernel, on Local CPU and on Local CUDA.
+
+**Targeted mutation testing** (Local CPU, in-memory copies, FX-A): ten mutants were attempted;
+nine are reported as valid detections and one (M6) is **inconclusive**. The unmutated control
+passed. The mutants skipped the authorization check, the candidate fingerprint verification,
+the final epoch verification, the stale-run identity check, the prediction shape verification
+and the cached-result integrity check; published `READY` before verification completed;
+allowed the protected test partition name (M6); replaced `>=` by `>` (M8); and shared a
+training generator. M6 is inconclusive: its recorded failure appears to be an artifact of the
+harness (re-executing the state cell created a new exception class, so an exception-type check
+failed even for requests the mutation does not affect), and the archived result cannot separate
+that from a real behavioral difference. M6 does not demonstrate a protected-test isolation
+failure: the context holds no test data and a second guard rejects such a request before any
+loader or inference. M8 was detected indirectly, by the secondary result verification that
+rejected the inconsistent predictions, not by the scenario's own assertion. The mutation
+campaign was not repeated.
+
+**Remaining validation and limits.** There is no actual dataset runtime evidence for the
+foundation. Mutation testing ran on Local CPU only, and no Docker validation was run. The
+synthetic scenario, mutation and parity results were produced before the dataset-identity
+correction described above; that correction was verified with a targeted synthetic regression
+(one fixture, no repeated campaign). The
+evaluation context is a notebook-level protection. Final epoch consistency verifies the accepted
+history, not model quality. NB-44 has implementation and synthetic evidence only and is **not**
+accepted. Later milestones (history and learning diagnostics, classification metrics, error
+analysis, ranking and calibration, and the protected test evaluation) are separate planned work.
+
+**Protected test handoff limitation.** The evaluation context holds no protected test arrays
+directly, but it retains a reference to the source handoff, which does contain them, so they
+remain indirectly reachable. Existing fingerprint checks can hash the protected partition
+contents without running inference, but 07-A does **not** establish that the handoff's protected
+test arrays equal the currently verified protected partition. This is deferred to the protected
+test evaluation milestone (07-E), which must verify the dataset file SHA-256 afresh before any
+test inference, verify the integrity and alignment of the handoff's protected test arrays, and
+verify the candidate and the evaluation protocol before the lifecycle transition. None of this
+is implemented in 07-A.
 
 ### Section 08 — CNN, RNN, LSTM & Transformer Overview
 
@@ -1816,6 +2000,13 @@ use. A `READY` string alone is not sufficient. If any check fails, nothing is ev
 Only the last row can be reproduced from the candidate. This is a consistency check; earlier
 history values are never derived from the final model.
 
+**Implementation status:** these checks are implemented as HV-01 to HV-13 in the
+[Evaluation Foundation (07-A)](#evaluation-foundation-07-a) and validated on synthetic data only.
+The table above is unchanged; the foundation adds consumer-side history strictness and
+threshold traceability checks. Equality between the handoff's protected test arrays and the
+current verified protected partition is not established by 07-A (see the
+[limitation](#evaluation-foundation-07-a)); it is deferred to the protected test evaluation.
+
 ### Protected Test Set Policy
 
 Validation diagnostics are completed first. Then the candidate is frozen and the protocol is
@@ -2227,6 +2418,14 @@ unchanged. This acceptance does not accept NB-01–NB-40 or NB-43–NB-47 as gat
 notebook, Section 07, V16, V18, V19, a classification quality evaluation or the protected test
 evaluation.
 
+**Evidence without acceptance (2026-12-02):** the Section 07-A Evaluation Foundation adds
+implementation and **synthetic** validation evidence for **NB-44** (handoff verification:
+authorization, dataset identity, split fingerprints, preprocessing state, candidate fingerprint
+and metric history) and supporting evidence for **NB-28** (the partitions of the same Section 06
+run, verified by split fingerprints). There is no actual dataset evidence, and **neither
+criterion is accepted**. The criterion texts are unchanged, and the NB-41 and NB-42 acceptance
+stands.
+
 ## Dataset & Methodological Limitations
 
 - The dataset is educational and not verified production data from a logistics company.
@@ -2269,8 +2468,10 @@ implementation and validation checkpoint before the next one starts.
 | 06 extension | Independent source-level review | **ACCEPTED** |
 | 06 extension | Actual dataset runtime validation (Local CUDA only) | **ACCEPTED** — report-level evidence |
 | 06 extension | NB-41 and NB-42 | **ACCEPTED** |
-| 06 extension | Runtime evidence and documentation synchronization (2026-12-02) | **IMPLEMENTED** — engineering review pending |
-| 07 | Neural Network Evaluation & Learning Diagnostics | Planned |
+| 06 extension | Runtime evidence and documentation synchronization (2026-12-02) | **ACCEPTED** — after the independent source-level review of commit `fe7bd00` |
+| 07-A | Evaluation Foundation (preliminary engineering checkpoint) | **IMPLEMENTED** — synthetic validation only; engineering review pending |
+| 07-B to 07-F | Remaining Section 07 milestones (subsections 07.01–07.10) | Planned |
+| 07 | Neural Network Evaluation & Learning Diagnostics | Partial: only 07-A is implemented; 07.01–07.10 are planned |
 | 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
 
 Section 07 depends on the Section 06 extension. Each implementation step needs its own
@@ -2279,8 +2480,9 @@ synchronized with this contract on 2026-12-01, and the Section 06 metric history
 implemented the same day and validated on synthetic data. It was validated on the real dataset
 (Local CUDA only) on 2026-12-02. The
 [known differences](#known-differences-outside-this-document) are resolved or kept for a
-documented reason. Section 07, V16, V18 and V19 are not implemented, protected test
-evaluation has not been performed, and LAB01 as a whole is not complete.
+documented reason. Of Section 07 only the 07-A foundation is implemented; subsections
+07.01–07.10, V16, V18 and V19 are not implemented, protected test evaluation has not been
+performed, and LAB01 as a whole is not complete.
 
 ### Open Decisions for Notebook Implementation
 
@@ -2376,6 +2578,7 @@ document defines the future work.
 | Notebook `s06-08-curves`, `s06-08-v14-code` | V14 text, title and legend do not identify the training curve as online loss | Resolved |
 | Notebook `s06-handoff` | Describes handoff fields in terms of baselines | Resolved |
 | Notebook `s06-summary` | Names the earlier Section 07 and its baselines | Resolved |
+| Notebook `s06-summary` (the "Next" note) | Says Section 07 is planned and not yet in the notebook, which is no longer fully true after 07-A | Kept: Section 06 cells are not modified; the appended cell `s07-overview` states that only the 07-A foundation exists and 07.01–07.10 do not |
 | [`config/settings.yaml`](../../config/settings.yaml), `lab01.evaluation` comment | Says to select alternative thresholds on validation data; the revised policy selects no threshold | Resolved (comment only) |
 | [Root README](../../README.md), dataset limitations | Refers to LAB01 model comparisons | Resolved |
 | Notebook `s06-08-v14-code`, figure annotation and printed labels | Say "train", "Training loss change" and "training gap" for the online loss; executable strings outside the synchronization scope | Resolved by the metric tracking step: the annotation and printed labels say online training and end-of-epoch validation, and the difference is no longer called a gap |
@@ -2447,3 +2650,43 @@ for this change. The committed `s06_training_authorized` remains `False`.
   threshold equality and alternative thresholds were not exercised on real data; no protected
   test evaluation; Section 07, V16, V18 and V19 remain planned; the dataset license, corporate
   training permission and redistribution permission remain unverified.
+
+### 2026-12-02 — Section 07-A evaluation foundation
+
+Implementation of the [Evaluation Foundation (07-A)](#evaluation-foundation-07-a), the first
+Section 07 milestone and a preliminary engineering checkpoint before subsection 07.01.
+
+- **Notebook:** sixteen cells were appended after the final Section 06 cell (nine Markdown,
+  seven code); no existing cell was modified, deleted, reordered or re-identified, the
+  notebook-level metadata is unchanged, and the notebook holds no outputs or execution counts.
+  The committed `s06_training_authorized` remains `False`.
+- **This document:** the status statements for Section 07, the Evaluation Foundation
+  subsection, a note under the handoff verification contract, evidence for NB-44 and NB-28
+  (not accepted), the roadmap, one known difference, and the status of the previous
+  documentation synchronization (ACCEPTED after the independent source-level review of commit
+  `fe7bd00`). The Section 07 curriculum, learning objectives, durations and acceptance criterion
+  definitions are unchanged; Section 07 is not marked as completed.
+- **Validation:** disposable synthetic data only, on Local CPU and Local CUDA, plus targeted
+  mutation testing on Local CPU; no Docker validation, no actual dataset run, no protected
+  test evaluation (see the Evaluation Foundation subsection).
+- **Not implemented:** subsections 07.01–07.10, V15, V16, V18, V19, the classification metric
+  suite, calibration, protected test inference and its lifecycle, and Section 08.
+- **Evidence:** the earlier real-data evidence was not used for this milestone, and no dataset
+  was opened or hashed for it.
+
+### 2026-12-02 — Section 07-A targeted correction
+
+Targeted corrections after the engineering review of the [Evaluation Foundation
+(07-A)](#evaluation-foundation-07-a); acceptance of NB-44 remains pending.
+
+- **Reporting corrections:** the scenario counts (188 executed and passed, one not applicable)
+  and the mutation interpretation (nine valid detections, one inconclusive) were corrected in
+  this document; the original result files were preserved unchanged in a separate evidence
+  archive.
+- **Code correction:** `s07_require_ready_context()` did not compare the notebook's in-memory
+  dataset fingerprint with the verified context. The appended cell `s07a-lifecycle-code` now
+  fails closed on a missing, malformed or differing identity and invalidates the context; its
+  Markdown cell was updated. No earlier cell was changed. A targeted synthetic regression
+  (Local CPU, one fixture) passed; the full campaigns were not repeated.
+- **Limitation documented:** the protected test handoff integrity is not established by 07-A and
+  is deferred to the protected test evaluation milestone.
