@@ -6,7 +6,7 @@
 |---|---|
 | Environment, Docker CPU/CUDA runtimes, configuration, dataset loading and feature contract | **Implemented and validated** in earlier repository steps (see the [root README](../../README.md)) |
 | This document | Curriculum and implementation contract for LAB01 |
-| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–06 and the Section 07-A Evaluation Foundation. The applied training of Section 06 was validated on 2026-12-01, and its metric history on the real dataset on 2026-12-02 (Local CUDA only). Applied training stays **blocked by default** |
+| Notebook [`lab01_deep_learning_fundamentals.ipynb`](lab01_deep_learning_fundamentals.ipynb) | **In progress.** Contains Sections 00–06 and the Section 07 milestones 07-A to 07-E (see the Section 07 row). The applied training of Section 06 was validated on 2026-12-01, and its metric history on the real dataset on 2026-12-02 (Local CUDA only). Applied training stays **blocked by default** |
 | Section 00 — Environment & Dataset Readiness | **Implemented** (see its [validation scope](#section-00--environment--dataset-readiness)) |
 | Section 01 — Deep Learning Introduction & ML vs DL | **Implemented** as Markdown only, with V01 and V02 (see its [implementation status](#section-01--deep-learning-introduction--ml-vs-dl)) |
 | Section 02 — Artificial Neurons & Perceptron | **Implemented** with NumPy, Matplotlib and notebook assertions on synthetic data (see its [implementation status](#section-02--artificial-neurons--perceptron)) |
@@ -14,11 +14,11 @@
 | Section 04 — Feedforward, MLP & Forward Propagation | **Implemented** with NumPy, Matplotlib, `torch.nn` layers on CPU and notebook assertions on synthetic data (see its [implementation status](#section-04--feedforward-mlp--forward-propagation)) |
 | Section 05 — Loss, Gradient Descent & Backpropagation | **Implemented** with NumPy, Matplotlib, PyTorch autograd and SGD on CPU and notebook assertions on synthetic data (see its [implementation status](#section-05--loss-gradient-descent--backpropagation)) |
 | Section 06 — Building a Neural Network with PyTorch | **Implemented.** Applied training validated on local CUDA, Docker CPU and Docker CUDA under a project-owner declaration; **blocked by default** by an authorization gate (see its [implementation status](#section-06--building-a-neural-network-with-pytorch)) |
-| Sections 07–08 | **Section 07:** the 07-A Evaluation Foundation and the 07-B Learning Diagnostics (subsections 07.01–07.03) are accepted and closed; the 07-C Validation Classification Evaluation (subsections 07.04–07.07, V15) has its core accepted at source level but is not fully closed (F-VC-018, F-VC-019 and F-VC-020 are OPEN AND DEFERRED); the 07-D Probability Calibration (subsection 07.08, V19, Brier Score) is implemented in the notebook with targeted synthetic validation only; subsections 07.09–07.10 are pending. **Section 08:** pending, not in the notebook yet |
+| Sections 07–08 | **Section 07:** the 07-A Evaluation Foundation and the 07-B Learning Diagnostics (subsections 07.01–07.03) are accepted and closed; the 07-C Validation Classification Evaluation (subsections 07.04–07.07, V15) has its core accepted at source level but is not fully closed (F-VC-018, F-VC-019 and F-VC-020 are OPEN AND DEFERRED); the 07-D Probability Calibration (subsection 07.08, V19, Brier Score) was accepted and closed at the development/source-review level with synthetic evidence and documented deferred findings (integrated actual runtime NOT TESTED); the 07-E Protected Test Evaluation (subsection 07.09) is implemented in the notebook with targeted synthetic validation only, awaits independent source review and has never been run against the actual protected test partition; subsection 07.10 is pending. **Section 08:** pending, not in the notebook yet |
 | Curriculum revision for Section 07 (2026-12-01) | **Documentation only** (see the [Curriculum Revision Log](#curriculum-revision-log)) |
 | Curriculum synchronization (2026-12-01) | Notebook text, one code comment and the V14 title and legend labels, the root README and a configuration comment follow the revision. The synchronization itself executed no notebook. Remaining differences are listed [here](#known-differences-outside-this-document) |
 | Section 06 extension — fixed-state metric history | **Implemented** (2026-12-01) in the notebook. **Synthetic validation** completed in local CPU/CUDA and Docker CPU/CUDA. **Actual dataset runtime validation** completed on **Local CUDA only** (2026-12-02), accepted at report level. No actual extension runtime validation on Local CPU or Docker. **NB-41** and **NB-42** are ACCEPTED. See [Actual dataset runtime validation](#actual-dataset-runtime-validation--metric-history-local-cuda) and [Remaining validation](#remaining-validation) |
-| Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PARTIAL.** The 07-A Evaluation Foundation is **accepted and closed** (independent review of commit `d162185`). The 07-B Learning Diagnostics (07.01–07.03, V16 and V18) are **accepted and closed** (independent review of commit `50ef1a9`; see [Learning Diagnostics (07-B)](#learning-diagnostics-07-b)). The 07-C Validation Classification Evaluation (07.04–07.07 and V15) has its core **accepted at source level but is not fully closed** (F-VC-018, F-VC-019 and F-VC-020 are **OPEN AND DEFERRED**; see [Validation Classification Evaluation (07-C)](#validation-classification-evaluation-07-c)). The 07-D Probability Calibration (07.08, V19 and the Brier Score) is **implemented** with targeted synthetic validation only (see [Probability Calibration (07-D)](#probability-calibration-07-d)); no actual dataset run, no integrated runtime evidence. Subsections 07.09–07.10 are **PLANNED** (not implemented, not executed). Protected test evaluation has not been performed |
+| Section 07 — Neural Network Evaluation & Learning Diagnostics, including test evaluation | **PARTIAL.** The 07-A Evaluation Foundation is **accepted and closed** (independent review of commit `d162185`). The 07-B Learning Diagnostics (07.01–07.03, V16 and V18) are **accepted and closed** (independent review of commit `50ef1a9`; see [Learning Diagnostics (07-B)](#learning-diagnostics-07-b)). The 07-C Validation Classification Evaluation (07.04–07.07 and V15) has its core **accepted at source level but is not fully closed** (F-VC-018, F-VC-019 and F-VC-020 are **OPEN AND DEFERRED**; see [Validation Classification Evaluation (07-C)](#validation-classification-evaluation-07-c)). The 07-D Probability Calibration (07.08, V19 and the Brier Score) was accepted and closed at the development/source-review level after independent review of commit `265bfbde9625af1b8793d234e654712b8d3b9859`, with synthetic evidence and documented deferred findings; integrated actual runtime remains NOT TESTED and no new final NB acceptance was assigned (see [Probability Calibration (07-D)](#probability-calibration-07-d)). The 07-E Protected Test Evaluation (07.09) is **implemented** with targeted synthetic validation only and awaits independent source review (see [Protected Test Evaluation (07-E)](#protected-test-evaluation-07-e)); no actual dataset run, no integrated runtime evidence. Subsection 07.10 is **PLANNED** (not implemented, not executed). Protected test evaluation has not been performed |
 | Conventional ML baselines and experimental ML-versus-DL comparison | **Removed from scope** by the curriculum revision |
 | Model results, training times, CPU/CUDA training comparisons | **Section 06 epoch-level losses, training and validation accuracy and single-run timings only** (the 2026-12-01 pipeline evidence and the 2026-12-02 metric-history runtime evidence, Local CUDA, instrumented). No classification metric from an actual run beyond the epoch accuracy (the 07-C metrics are validated on synthetic data only), no test result and no CPU/GPU benchmark exists |
 
@@ -1293,9 +1293,15 @@ after the independent review of commit `50ef1a9`. Subsections 07.04–07.07 are 
 the [07-C Validation Classification Evaluation](#validation-classification-evaluation-07-c) with
 targeted synthetic validation only; its core is accepted at source level but it is **not fully
 closed** (F-VC-018, F-VC-019 and F-VC-020 are **OPEN AND DEFERRED**). Subsection 07.08 and V19 are
-**IMPLEMENTED** as the [07-D Probability Calibration](#probability-calibration-07-d) with
-targeted synthetic validation only. Subsections 07.09–07.10 below are **PLANNED: not
-implemented, not executed**.
+**IMPLEMENTED** as the [07-D Probability Calibration](#probability-calibration-07-d). Section
+07-D was accepted and closed at the development/source-review level after independent review of
+commit `265bfbde9625af1b8793d234e654712b8d3b9859`, with synthetic evidence and documented deferred
+findings. Integrated actual runtime remains NOT TESTED. No new final NB acceptance was assigned.
+Subsection 07.09 is **IMPLEMENTED** as the
+[07-E Protected Test Evaluation](#protected-test-evaluation-07-e) with targeted synthetic
+validation only: no protected test evaluation has been performed and the actual dataset was
+neither accessed nor hashed during validation. Subsection 07.10 below is **PLANNED: not
+implemented, not executed**. Section 07 is not complete.
 
 - **Duration:** 25 minutes (instructor-guided). Subsection 07.08 is supporting
   independent-study material outside these 25 minutes.
@@ -1877,6 +1883,181 @@ complete. The 07-C findings **F-VC-018** (Precision–Recall curve rendering con
 fingerprint prefix in its own formatter) and **F-VC-020** (execution-evidence wording) remain
 **OPEN AND DEFERRED**; 07-C was not modified.
 
+#### Protected Test Evaluation (07-E)
+
+**Status: IMPLEMENTED in the notebook; targeted synthetic validation only (levels U, V, G, S).
+Integrated runtime validation (I) is NOT TESTED. The protected test partition has NOT been
+evaluated, the actual dataset was neither accessed nor hashed, no neural network was constructed
+or run, and no new final NB acceptance is assigned.** 07-E implements subsection **07.09**
+(within the existing 4 minutes; no duration changes) as a default-deny, single-use evaluation
+lifecycle. The change awaits independent source review. The 07-D subsection above keeps its
+implementation-time wording. Section 07-D was accepted and closed at the development/source-review
+level after independent review of commit `265bfbde9625af1b8793d234e654712b8d3b9859`, with
+synthetic evidence and documented deferred findings. Integrated actual runtime remains NOT TESTED.
+No new final NB acceptance was assigned.
+
+**Notebook cells.** Twelve cells were appended after `s07-08-interpretation` (the first 261 cells
+are unchanged in full JSON representation): `s07-09-overview`, `s07e-lifecycle`,
+`s07e-state-code`, `s07e-validation-code`, `s07e-protocol`, `s07e-protocol-code`,
+`s07e-preflight-code`, `s07e-prediction-code`, `s07e-execution-code`, `s07-09-results`,
+`s07e-results-code` and `s07-09-limitations`. The notebook holds 273 cells (154 Markdown, 119
+code) without outputs or execution counts. No dependency is added and no existing cell is edited.
+`S07_PARTITIONS`, the 07-A collector, verifier and context are unchanged, `s06_training_authorized`
+remains `False` and `s06_test_evaluation_status` is not assigned.
+
+**Opt-in and entry point.** Only `s07_run_protected_test_evaluation(protocol_fingerprint,
+authorize=False)` can start the protected inference. It is **defined but never called by any
+notebook cell**, so Run All cannot reach it. It needs the exact boolean `True` (omission, `False`,
+`1`, `"yes"`, `np.True_`, `[True]` and `None` are all refused), a 64-character hexadecimal protocol
+fingerprint and then the full preflight. The opt-in is methodological: it is not authentication,
+it verifies no license, and using it on the actual dataset needs the project owner's separate
+authorization ([Dataset Governance](#dataset-governance)).
+
+**Lifecycle.** `NOT_EVALUATED` → `IN_PROGRESS` → `COMPLETED` or `FAILED`; the transition table
+`S07E_TRANSITIONS` is the single authority and `s07e_transition` the only writer. There is **no
+reset, retry or force option**. The state is initialized only if it does not exist, so re-running
+the initialization cell, Section 06 or the foundation does not reset it. A deterministic SHA-256
+seal detects **accidental** modification only; an unknown, malformed or inconsistent state fails
+closed and is never repaired, and a corrupted `COMPLETED` record rejects consumption without
+restoring any right. Changing the protocol, context, candidate or splits never restores a consumed
+right. A separate transient invocation guard rejects overlapping and reentrant calls, also during
+preflight, without queueing; releasing it never resets the lifecycle. No thread-safety and no
+cross-kernel claim is made. **`s06_test_evaluation_status` is the historical Section 06 handoff
+field; it stays `NOT_EVALUATED`, is not modified and is not this lifecycle.**
+
+**Candidate freeze and protocol.** `s07e_build_protocol` builds a plain 29-field protocol from one
+verified 07-A context: candidate, run, handoff, dataset and configuration identities, the split and
+data-state identities, the test sample count (positions only), the frozen training reference counts
+(`samples`, `positives`), the validation completion evidence, the threshold and its convention,
+batch size, device, architecture and the metric, reference, figure, calibration, forward,
+immutability and repeat policies. Its fingerprint is a SHA-256 over a strict canonical encoding
+(`s07e_canonical_bytes`: no `default=str`, NumPy scalars rejected). The fingerprint is an **audit
+identity, not a permission key**. `context_id` is part of it, so re-preparing the foundation
+invalidates an earlier protocol and the new fingerprint must be copied; this never grants a new
+evaluation.
+
+**Validation completion.** `s07e_validation_completion` recomputes the 07-B history diagnostics,
+the 07-C classification evaluation and the 07-D calibration report from the verified context with
+the existing pure functions. No published container is read, no figure is rendered and no
+prediction is made. It shows that the diagnostics **can be reproduced** from the verified context;
+it does **not** prove that anybody inspected them. Preflight verifies again that the frozen
+evidence still belongs to the current verified context.
+
+**Preflight order.** Lifecycle eligibility; **one** call of the 07-A guard; `protect_test_set`;
+fresh validation evidence; the protocol is rebuilt and compared with the authorized fingerprint;
+evaluation-model checks; a **fresh SHA-256 of the dataset file compared with all five identity
+sources** (configuration, notebook, handoff, context, protocol; the first file access); the
+**protected partition verification** (23 comparisons: ordered positions, uniqueness, overlap and
+coverage, split and data-state identities, raw index, order and content, transformed feature
+content, dtype, shape and finiteness, reproduction by the fitted preprocessor, target content, dtype,
+index and order, and the combined target identity), followed by an **independent read-only
+snapshot** that shares no storage with a source array; a non-interference baseline; and a second
+eligibility check immediately before `IN_PROGRESS`. Any failure leaves the lifecycle unchanged and
+no forward call is made.
+
+**Inference.** `IN_PROGRESS` is set **before** the first forward call. The collector needs the
+execution-scoped capability of the active invocation (direct, forged and replayed calls are
+refused; methodological only). It slices the snapshot in order with exactly one `model(batch)` call
+site, `ceil(N / batch_size)` forward calls, `torch.inference_mode()`, no `DataLoader`, no shuffle,
+no dropped final batch, no backward pass, no optimizer and no retry. Every batch is checked (shape
+`(B, 1)`, float32, finite, input unmodified) and the observed forward count is compared with the
+expected count.
+
+**Record and publication.** After the 13-field result verification and the non-interference checks
+(original training state, isolated evaluation model, gradients, optimizer state and RNG state), one
+atomic update publishes the complete record together with `COMPLETED`. `s07_result_digest` is
+unchanged; a separate record-level digest binds the protocol, the content digest, the duration, the
+counts, the frozen training reference counts, the identities and the historical metadata. An
+interruption after `IN_PROGRESS` leaves `FAILED` or a blocking `IN_PROGRESS`. A metric or display
+failure after `COMPLETED` never downgrades the state, and a retry uses only the same verified
+stored result.
+
+**Final test metrics.** `s07e_show_protected_test_results` consumes only the verified stored record
+and never calls the guard, the collector, the model or the entry point. Metrics: Binary
+Cross-Entropy, Accuracy, Precision, Recall, F1-Score, ROC-AUC and Average Precision (core) and
+Specificity, Balanced Accuracy and the Brier Score (supporting), plus the seven analytical
+references from the frozen training counts and the integer confusion matrix, with undefined,
+infinite and not-applicable statuses preserved. No test-side figure, reliability diagram, bin,
+Expected or Maximum Calibration Error, recalibration, threshold analysis or recommended threshold
+exists. After a Section 06 rerun the record is labelled as historical and never relabelled as the
+new candidate.
+
+**Validation (synthetic only).** A frozen preregistration, 117 targeted fixtures (families PT-A to
+PT-L; 1358 recorded assertions), a static verification and ten mutations (M34–M43) were run with a
+deterministic recording **callable** that returns predefined logits (a plain class, not an
+`nn.Module`), tiny synthetic CPU arrays, a controlled stand-in for the file-hashing operation and
+for the 07-A guard, and the production definitions of everything else. **No neural network was
+constructed or run, no Section 06 execution took place, the actual dataset was neither opened nor
+hashed and no protected test evaluation was performed.** Two harness launches were used of the
+approved three. Launch 1 passed 110 of 117 fixtures; the seven failing fixtures (PT-I1 to PT-I7) all
+failed the same single assertion, a wrong preregistered expectation (a refused repeat request
+enters preflight once and is refused at its first step; the guard, the hash provider and the
+collector were correctly not reached). Amendment A1 corrected that expectation and two classifier
+details, and launch 2 passed all 117 fixtures. Both runs and the amendment are retained in the
+evidence archive. The measured orchestration totals
+equalled the preregistered totals exactly (132 entry-point attempts, 119 protocol declarations, 22
+result displays, 160 synthetic-callable invocations; these are not neural-network forward calls).
+The independent pure-Python oracle (`fractions.Fraction`, `math.fsum`) agreed with the notebook
+within `1e-12` for threshold, ranking and reference values (observed `1.1e-16`) and within `1e-6`
+for the float32 BCE and Brier Score (observed `6.6e-8`). All ten mutations were **detected**.
+Attribution to the intended defect was reviewed from the retained outcomes: in M34–M36, M38–M40,
+M42 and M43 the mutant exhibited the intended defect (a refusal removed, or a state, record or
+counter observably wrong; in M40 two fixtures were stopped later by a downstream collector check,
+after the lifecycle had already been consumed); M37 reached the guard and the file-hash provider
+that the intended rule must prevent (the transition table then still refused the transition); **M41 was
+detected through a second, independent invariant of the collector** (the collector itself refuses to
+run unless the state is `IN_PROGRESS`), so the observation "state at the first forward call" could
+not be produced by that mutant. **Measured counters:** `nn.Module` construction and call, `DataLoader`
+construction, backward calls, optimizer construction, CUDA calls and subprocess launches were all 0,
+no dataset-like path was opened and no `sklearn.calibration` module was loaded. The remaining
+zero-execution statements are static or procedural conclusions, not counters.
+
+| Criterion group | Evidence | Result |
+|---|---|---|
+| PTE-01 to PTE-05 (verified context, fresh validation evidence, candidate freeze, canonical protocol) | U, G, S, M38 | PASS in the targeted scope |
+| PTE-06, PTE-07 (default deny, exact boolean opt-in, never called by a cell) | G, S, M34 | PASS |
+| PTE-08, PTE-09, PTE-20 to PTE-23 (lifecycle, no reset or retry, new protocol grants nothing) | G, M35, M36, M37 | PASS |
+| PTE-10 (fresh dataset identity against five sources) | G, M39 | PASS (hash provider stand-in only) |
+| PTE-11, PTE-12 (partition content verification, overlap and duplicates) | U, G, M40 | PASS |
+| PTE-13 to PTE-15 (`IN_PROGRESS` before inference, ordered coverage, `ceil(N / B)` forward calls) | G, M41 | PASS (recording callable only) |
+| PTE-16 to PTE-19 (result verification, non-interference, atomic publication, interruptions) | U, G, M42 | PASS |
+| PTE-24 to PTE-27 (one stored result, metrics, historical consumption, display retry) | U, V, G, M43 | PASS |
+| PTE-28, PTE-29 (no tuning, threshold search, figure or calibration; documentation) | S | PASS (static) |
+| PTE-30 (zero prohibited executions, existing cells preserved) | measured counters, S | PASS |
+| Integrated runtime (I) | none authorized | **NOT TESTED** |
+
+**Findings.**
+
+- **F-EF-006** (the handoff `protected_test` copies were never compared with the current partition,
+  and the dataset file was hashed only at preparation): **IMPLEMENTED — TARGETED SYNTHETIC EVIDENCE —
+  ACTUAL RUNTIME NOT TESTED — INDEPENDENT SOURCE REVIEW PENDING.** It is not declared resolved.
+- **F-EF-002** (07-A mutation evidence; the historical mutation M6 was inconclusive): remains **PARTIALLY RESOLVED**. The historical
+  mutation M6 was not rerun; 07-E adds a regression check that the unmodified 07-A collector and
+  verifier still reject the test partition and that `S07_PARTITIONS` is unchanged, and its own
+  mutations are classified by observed values rather than by exception class.
+- **F-VC-018**, **F-VC-019** and **F-VC-020** remain **OPEN AND DEFERRED**; 07-C was not modified.
+- **F-CAL-006** (LOW, **INDEPENDENTLY UNVERIFIED**): the 07-D report referenced run4, but the
+  complete execution inventory, the harness and source versions, the total validation workload and
+  the failed shell command during evidence verification were not independently established.
+- **F-CAL-007** (LOW, **INDEPENDENTLY UNVERIFIED**): M29, M30 and M32 were reported DETECTED through
+  production fail-closed invariant exceptions; the attribution to the intended injected defects was
+  not completed.
+- **F-CAL-008** (LOW, **OPEN AND DEFERRED**): in `s07_show_calibration_evaluation()` the figure
+  construction and publication are guarded, but the final display and `plt.show()` /
+  `plt.close(figure)` are outside a `try`/`finally`. A display failure may leave a figure open, and
+  the 07-D wording that any failure clears the published container is too broad. 07-D was not
+  modified.
+
+**Limitations and deferred items.** The real 07-A guard, the real Section 06 run, the real model and
+optimizer, the actual dataset hash and the actual protected partition were not exercised, so actual
+integrated non-interference is not claimed. The lifecycle lives in kernel memory: a restart, another
+kernel, a copy of the notebook or a person with kernel access bypasses it, and the seal is not a
+security boundary. The collector capability and the invocation guard are methodological, not
+security mechanisms. NB-30, NB-31, NB-32, NB-45, NB-46 and NB-47 have implementation and synthetic
+supporting evidence only and are **not** accepted; no new final NB acceptance is assigned. Not
+implemented: subsection 07.10 (model acceptance and student checkpoint) and any actual protected
+test evaluation; Section 07 is not complete.
+
 ### Section 08 — CNN, RNN, LSTM & Transformer Overview
 
 - **Duration:** 10 minutes (instructor-guided).
@@ -2234,7 +2415,9 @@ performance conclusion is drawn from a single measurement.
 
 ## Model Evaluation Strategy
 
-**Status: PLANNED.** Nothing in this section is implemented or executed. It defines how
+**Status: policy contract.** Its implementation status is tracked per milestone in the
+[Section 07 status](#section-07--neural-network-evaluation--learning-diagnostics); no protected
+test evaluation has been performed. It defines how
 [Section 07](#section-07--neural-network-evaluation--learning-diagnostics) evaluates one
 neural network. No conventional ML estimator is trained, no experimental ML-versus-DL
 comparison is made and no model is selected among candidates. The conceptual comparison of
@@ -2393,7 +2576,10 @@ A separate test evaluation opt-in is **mandatory**.
 - Training authorization does **not** automatically authorize test evaluation.
 - **Run All must not automatically evaluate the test set**, also when training has been
   authorized.
-- The exact mechanism is decided during the Section 07 implementation.
+- The mechanism is implemented in Section 07-E: `s07_run_protected_test_evaluation(protocol_fingerprint,
+  authorize=False)` is defined but never called by a notebook cell and needs the exact boolean
+  `True` and the fingerprint of the current protocol (see
+  [Protected Test Evaluation (07-E)](#protected-test-evaluation-07-e)).
 - Like the training gate, the opt-in verifies no license and grants no legal permission;
   [Dataset Governance](#dataset-governance) still applies.
 
@@ -2422,6 +2608,9 @@ not change.
 - Computing several metrics or drawing figures from the stored result is **not** new test
   inference. If a metric or figure step fails after `COMPLETED`, it is repeated on the stored
   result.
+- Section 07-E implements this contract with a sealed in-memory lifecycle record, one atomic
+  publication of the complete verified record and a record-level digest (see
+  [Protected Test Evaluation (07-E)](#protected-test-evaluation-07-e)).
 
 #### Repeated-Evaluation Protection
 
@@ -2813,6 +3002,14 @@ predictions are used, nothing is selected and the configured threshold is identi
 only). There is no actual dataset evidence and **none of these criteria is accepted**; no new
 final NB acceptance is assigned, and the criterion texts, NB-41 and NB-42 are unchanged.
 
+**Evidence without acceptance (2026-12-03):** the Section 07-E Protected Test Evaluation adds
+implementation and **synthetic** validation evidence for **NB-45** (a separate default-deny opt-in,
+a lifecycle that refuses repeated or retried inference in a kernel, and all final test metrics from
+one prediction result) and supporting evidence for **NB-30**, **NB-31**, **NB-32**, **NB-46** and
+**NB-47**. There is no actual dataset evidence and the protected test partition has not been
+evaluated; **none of these criteria is accepted**. No new final NB acceptance is assigned, and the
+criterion texts, NB-41 and NB-42 are unchanged.
+
 ## Dataset & Methodological Limitations
 
 - The dataset is educational and not verified production data from a logistics company.
@@ -2831,7 +3028,7 @@ final NB acceptance is assigned, and the criterion texts, NB-41 and NB-42 are un
 - The core scope does not check probability calibration. The supporting reliability diagram and
   Brier Score (07-D, synthetic validation only) use ten fixed bins on one validation split,
   involve no calibration fitting and do not show that any probability is calibrated.
-- Single-evaluation protection of the test set will be procedural beyond one kernel
+- Single-evaluation protection of the test set is procedural beyond one kernel
   ([limitations](#limitations--methodological-isolation)).
 - Fairness is not evaluated; excluding `Gender` does not prove that a model is fair.
 - Bitwise reproducibility across devices, platforms and library versions is not guaranteed.
@@ -2859,9 +3056,10 @@ implementation and validation checkpoint before the next one starts.
 | 07-A | Evaluation Foundation (preliminary engineering checkpoint) | **ACCEPTED AND CLOSED** — independent review of commit `d162185`; F-EF-007, F-EF-008 and F-EF-009 resolved |
 | 07-B | Learning Diagnostics (07.01–07.03, V16, V18) | **ACCEPTED AND CLOSED** — independent review of commit `50ef1a9`; targeted synthetic validation only, no integrated runtime evidence |
 | 07-C | Validation Classification Evaluation (07.04–07.07, V15) | **IMPLEMENTED** — core accepted at source level, **not fully closed**: F-VC-018, F-VC-019 and F-VC-020 are **OPEN AND DEFERRED**; targeted synthetic validation only (levels U, V, G, S; I NOT TESTED); no new final NB acceptance |
-| 07-D | Probability Calibration (07.08, V19, Brier Score) | **IMPLEMENTED** — targeted synthetic validation only (levels U, V, G, S; I NOT TESTED); independent review pending; no new final NB acceptance |
-| 07-E to 07-F | Remaining Section 07 milestones (07.09–07.10: protected test evaluation, model acceptance) | Planned |
-| 07 | Neural Network Evaluation & Learning Diagnostics | Partial: 07-A, 07-B, 07-C and 07-D are in the notebook; 07.09 and 07.10 are planned |
+| 07-D | Probability Calibration (07.08, V19, Brier Score) | **ACCEPTED AND CLOSED at the development/source-review level** — independent review of commit `265bfbd`; synthetic evidence and documented deferred findings (F-CAL-006 and F-CAL-007 INDEPENDENTLY UNVERIFIED, F-CAL-008 OPEN AND DEFERRED); integrated actual runtime NOT TESTED; no new final NB acceptance |
+| 07-E | Protected Test Evaluation Lifecycle (07.09) | **IMPLEMENTED** — targeted synthetic validation only (levels U, V, G, S; I NOT TESTED); independent source review pending; F-EF-006 implemented with synthetic evidence only; no actual protected test evaluation; no new final NB acceptance |
+| 07-F | Remaining Section 07 milestone (07.10: model acceptance and student checkpoint) | Planned |
+| 07 | Neural Network Evaluation & Learning Diagnostics | Partial: 07-A to 07-E are in the notebook; 07.10 is planned; protected test evaluation has not been performed |
 | 08 | CNN, RNN, LSTM & Transformer Overview | Planned |
 
 Section 07 depends on the Section 06 extension. Each implementation step needs its own
@@ -2871,10 +3069,11 @@ implemented the same day and validated on synthetic data. It was validated on th
 (Local CUDA only) on 2026-12-02. The
 [known differences](#known-differences-outside-this-document) are resolved or kept for a
 documented reason. Of Section 07 the 07-A foundation, the 07-B learning diagnostics
-(07.01–07.03, V16, V18), the 07-C validation classification evaluation (07.04–07.07, V15) and
-the 07-D probability calibration (07.08, V19; both with synthetic validation only) are
-implemented; subsections 07.09–07.10 are not, protected test evaluation has not been performed,
-Section 07 is not complete, and LAB01 as a whole is not complete.
+(07.01–07.03, V16, V18), the 07-C validation classification evaluation (07.04–07.07, V15), the
+07-D probability calibration (07.08, V19) and the 07-E protected test evaluation lifecycle
+(07.09; 07-C to 07-E with synthetic validation only) are implemented; subsection 07.10 is not,
+protected test evaluation has not been performed, Section 07 is not complete, and LAB01 as a
+whole is not complete.
 
 ### Open Decisions for Notebook Implementation
 
@@ -2919,7 +3118,7 @@ configuration changes; the configuration validator rejects unknown keys, so addi
 |---|---|---|
 | Dataset use | Verify a basis (license or written permission) for corporate training and redistribution, or choose another dataset. Development validation relied only on owner declarations | Corporate delivery |
 | Declaration scope | The 2026-12-02 declaration (one Local CUDA execution for the metric history) is consumed. Confirm the scope for any further real-data run: Section 07 actual-data runtime validation, repeated training and the protected test evaluation, or establish another basis | Before the next real-data run |
-| Test opt-in mechanism | How the mandatory opt-in is implemented (the requirement itself is decided) | Section 07 implementation |
+| Test opt-in mechanism | **Decided and implemented (07-E):** `s07_run_protected_test_evaluation(protocol_fingerprint, authorize=False)`, defined and never called by a notebook cell, needs the exact boolean `True` and the current protocol fingerprint; using it on the actual dataset needs separate project-owner authorization | Resolved by 07-E |
 | Reliability diagram binning | **Decided and implemented (07-D):** ten fixed equal-width float64 bins (`np.arange(11, dtype=np.float64) / 10`), declared before results; any change needs its own approval | Resolved by 07-D |
 | Recording final results | How the instructor records and shares the final evaluation results with students; notebook outputs and prediction files are not committed | Section 07 implementation |
 
@@ -3165,3 +3364,28 @@ Implementation of the [Probability Calibration (07-D)](#probability-calibration-
   NB-41 and NB-42 ACCEPTED, NB-43 to NB-47 not accepted; no subsection 07.09 or 07.10, no
   Expected or Maximum Calibration Error, no recalibration, no protected test evaluation and no
   change to Sections 00–06, 07-A, 07-B or 07-C.
+
+### 2026-12-03 — Section 07-E protected test evaluation lifecycle
+
+Implementation of the [Protected Test Evaluation (07-E)](#protected-test-evaluation-07-e)
+(subsection 07.09) after the independent review of commit
+`265bfbde9625af1b8793d234e654712b8d3b9859`, which accepted and closed Section 07-D at the
+development/source-review level.
+
+- **Notebook:** twelve cells were appended (five Markdown, seven code); the first 261 cells are
+  unchanged, the notebook holds 273 cells and no outputs, `s06_training_authorized` remains
+  `False` and no cell calls the protected entry point.
+- **This document:** the status statements, the 07-D closure wording, the 07-E subsection, the
+  opt-in and lifecycle pointers, the roadmap, the Open Decisions row for the opt-in mechanism, the
+  limitation sentence, the evidence-without-acceptance paragraph and the Model Evaluation Strategy
+  status line. The curriculum, durations and acceptance criterion definitions are unchanged.
+- **Validation:** a frozen preregistration, 117 targeted synthetic fixtures, a static verification
+  and ten mutations in two of three approved harness launches, with no neural network, no Section
+  06 execution, no foundation preparation, no DataLoader, no actual dataset access or hashing and
+  no protected test evaluation; no integrated runtime evidence. The evidence archive is separate
+  from the earlier archives.
+- **Unchanged:** F-EF-002 PARTIALLY RESOLVED; F-EF-006 implemented with synthetic evidence and
+  independent source review pending; F-VC-018, F-VC-019, F-VC-020 and F-CAL-008 OPEN AND DEFERRED;
+  F-CAL-006 and F-CAL-007 INDEPENDENTLY UNVERIFIED; NB-41 and NB-42 ACCEPTED, NB-43 to NB-47 not
+  accepted; no subsection 07.10, no protected test evaluation and no change to Sections 00–06 or
+  to 07-A to 07-D.
