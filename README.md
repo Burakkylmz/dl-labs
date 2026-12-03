@@ -461,7 +461,7 @@ Get-FileHash data/ecommerce_shipping/Train.csv -Algorithm SHA256
 ```
 
 The hash must match the SHA-256 above, which is also stored in `config/settings.yaml` under
-`dataset_integrity` and checked by the LAB01 notebook before loading. A matching hash shows
+`dataset_integrity` and can be checked using the command above before using the original dataset in LAB01. A matching hash shows
 the bytes are identical to the validated file; it does not prove the labels are correct.
 
 ### Schema and Target
