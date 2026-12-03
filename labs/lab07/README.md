@@ -1,21 +1,10 @@
 # LAB07 — Recurrent Neural Networks, LSTM & GRU
 
-**Module 7 · Session 19 · 150 minutes**
+**Module 7 · Session 19**
 
 [Open the notebook](lab07_rnn_lstm_gru.ipynb)
 
 This lesson builds on [LAB06](../lab06/lab06_sequence_modeling_time_series_preparation.ipynb). It teaches recurrent states, gated cells and sequence-to-one forecasting through one synthetic logistics example.
-
-| Section | Topic | Minutes |
-|---|---|---:|
-| 01 | RNN, Sequential Memory & Hidden State | 25 |
-| 02 | RNN Limitations & Vanishing Gradients | 15 |
-| 03 | LSTM Cell Architecture & Gates | 25 |
-| 04 | GRU & LSTM vs GRU | 20 |
-| 05 | PyTorch Recurrent Layers & Sequence-to-One | 20 |
-| 06 | Applied Lab — Shipment Volume Forecasting | 35 |
-| 07 | Student Checkpoint | 10 |
-| | **Total** | **150** |
 
 ## Setup
 

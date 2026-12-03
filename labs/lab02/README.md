@@ -1,21 +1,10 @@
 # LAB02 — PyTorch Fundamentals & Automatic Differentiation
 
-**Module 2 · Session 14 · 150 minutes**
+**Module 2 · Session 14**
 
 [Open the notebook](lab02_pytorch_fundamentals_autograd.ipynb)
 
 This lesson follows [LAB01](../lab01/lab01_deep_learning_fundamentals.ipynb). It focuses on practical PyTorch fundamentals rather than repeating the introductory classification project.
-
-| Section | Topic | Minutes |
-|---|---|---:|
-| 01 | Deep Learning Ecosystem & PyTorch Architecture | 10 |
-| 02 | Tensor Dimensions, Shapes, Data Types & Operations | 30 |
-| 03 | CPU & GPU Tensor Operations | 15 |
-| 04 | Automatic Differentiation, Autograd & Computational Graph | 35 |
-| 05 | Neural Network Layers & nn.Module | 20 |
-| 06 | Loss Functions, Optimizers & Applied Regression | 30 |
-| 07 | Student Checkpoint | 10 |
-| | **Total** | **150** |
 
 ## Setup
 

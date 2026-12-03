@@ -1,24 +1,10 @@
 # LAB01 — Deep Learning Fundamentals & Neural Networks
 
-**Module 1 · Session 13 · 150 minutes**
+**Module 1 · Session 13**
 
 [Open the notebook](lab01_deep_learning_fundamentals.ipynb)
 
 An introductory, hands-on lesson covering artificial neurons, activation functions, multilayer perceptrons, forward propagation, loss, gradient descent and backpropagation. The final exercise builds a small PyTorch classifier for shipment delay prediction. Notebook explanations are in Turkish; code uses English identifiers.
-
-## Lesson schedule
-
-| Section | Topic | Minutes |
-|---|---|---:|
-| 01 | Deep Learning, ML vs DL, ANN | 10 |
-| 02 | Artificial Neuron, Perceptron, Weights & Biases | 20 |
-| 03 | Activation Functions | 15 |
-| 04 | Feedforward, MLP, Forward Propagation | 20 |
-| 05 | Loss Functions | 15 |
-| 06 | Gradient Descent & Backpropagation | 20 |
-| 07 | Applied PyTorch Classification | 40 |
-| 08 | Model Evaluation & Student Checkpoint | 10 |
-| | **Total** | **150** |
 
 ## Setup
 

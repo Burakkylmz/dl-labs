@@ -1,21 +1,10 @@
 # LAB06 — Sequence Modeling & Time Series Preparation
 
-**Module 6 · Session 18 · 150 minutes**
+**Module 6 · Session 18**
 
 [Open the notebook](lab06_sequence_modeling_time_series_preparation.ipynb)
 
 This lesson prepares one synthetic daily shipment-volume time series for sequence models. It focuses on data preparation, not neural network training.
-
-| Section | Topic | Minutes |
-|---|---|---:|
-| 01 | Sequential Data & Time Series | 15 |
-| 02 | Sequence Length, Lookback & Forecast Horizon | 20 |
-| 03 | Sliding Window & Input/Output Design | 25 |
-| 04 | Chronological Split & Temporal Leakage | 25 |
-| 05 | Univariate/Multivariate Data & Temporal Scaling | 20 |
-| 06 | Sequence Dataset & DataLoaders | 35 |
-| 07 | Student Checkpoint | 10 |
-| | **Total** | **150** |
 
 ## Setup
 

@@ -1,21 +1,10 @@
 # LAB04 — Optimization, Regularization & Generalization
 
-**Module 4 · Session 16 · 150 minutes**
+**Module 4 · Session 16**
 
 [Open the notebook](lab04_optimization_regularization_generalization.ipynb)
 
 This lesson builds on [LAB03](../lab03/lab03_neural_network_training_loops.ipynb). It combines small demonstrations with four controlled training experiments on one synthetic nonlinear regression problem.
-
-| Section | Topic | Minutes |
-|---|---|---:|
-| 01 | Training Stability & Reproducibility | 10 |
-| 02 | Gradient-Based Optimization, SGD, Adam & LR Scheduling | 20 |
-| 03 | Vanishing/Exploding Gradients, Initialization & Clipping | 25 |
-| 04 | Generalization, L1/L2, Dropout & Batch Normalization | 25 |
-| 05 | Early Stopping & Experiment Monitoring | 15 |
-| 06 | Applied Lab — Controlled Training Experiments | 45 |
-| 07 | Student Checkpoint | 10 |
-| | **Total** | **150** |
 
 ## Setup
 
